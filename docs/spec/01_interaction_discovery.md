@@ -35,3 +35,9 @@ x_{l+1} = x_0 \odot (W_l x_l + b_l) + x_l
 - Factor-to-factor interaction matrix (heatmap of interaction strength).
 - Ranked list of high-conviction interaction pairs.
 - Out-of-sample Information Coefficient (IC) comparing combined interaction vs individual base factors.
+
+---
+
+## Architectural Visualization
+
+![Bilinear Cross Layer & Interaction Heatmap](../assets/factor_interaction.drawio.svg)

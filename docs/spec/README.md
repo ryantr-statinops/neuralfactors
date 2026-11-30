@@ -45,25 +45,7 @@ Read the specifications in this sequence to follow the data and computation flow
 
 ## System Topology & Data Flow
 
-```mermaid
-flowchart TD
-    subgraph Data Layer
-        A["Asset Factor Vector (X_it)"] --> Prep
-        B["Macro & Regime Vector (Z_t)"] --> Prep
-        Prep["Point-in-Time Purged Scaler"]
-    end
-
-    subgraph Core Neural Modules
-        Prep --> M1["01: Interaction Discovery (DCN)"]
-        Prep --> M2["02: Conditional Intelligence (FiLM)"]
-        M1 & M2 --> M3["03: Cross-Sectional Ranking (IC Loss)"]
-    end
-
-    subgraph Portfolio & Execution
-        M3 --> M4["04: Portfolio Engine (Markowitz + Turnover Cost)"]
-        M4 --> Backtest["Vectorized Backtest with Frictions"]
-    end
-```
+![NeuralFactor System Pipeline](../assets/system_pipeline.drawio.svg)
 
 ---
 

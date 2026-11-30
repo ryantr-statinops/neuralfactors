@@ -68,3 +68,9 @@ B_t^T w = 0
 - Target portfolio weight vector $w_t$.
 - Post-cost backtest tearsheet: Annualized Return, Sharpe Ratio, Sortino Ratio, Maximum Drawdown, Value at Risk (VaR).
 - Realized monthly turnover rate and capacity analysis across different friction tiers (5 bps, 10 bps, 25 bps).
+
+---
+
+## Architectural Visualization
+
+![Portfolio Engine & Turnover Optimizer](../assets/portfolio_engine.drawio.svg)

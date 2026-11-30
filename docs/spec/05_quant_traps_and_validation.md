@@ -43,13 +43,7 @@ When forecasting $H$-day forward returns ($r_{t \to t+H}$), daily samples share 
 ### Safeguards
 NeuralFactor implements **Purged and Embargoed Walk-Forward Validation**:
 
-```
-Train Fold: [Day 1 ................. Day 100]
-Purge Gap:                                  [101..105] (Dropped: labels cross into test horizon)
-Test Fold:                                            [106 ....... Day 130]
-Embargo:                                                                   [131..135] (Dropped: autocorrelation buffer)
-Next Train Fold:                                                                       [136 ...]
-```
+![Purged and Embargoed Validation Timeline](../assets/purged_walk_forward.drawio.svg)
 
 - **Purging:** Any training observation whose forward label horizon overlaps with the start of the test fold is discarded.
 - **Embargoing:** A post-test buffer period (e.g. 5–10 trading days) is dropped before starting the subsequent training fold to prevent autoregressive memory leakage.

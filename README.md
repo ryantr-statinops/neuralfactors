@@ -27,6 +27,12 @@ NeuralFactor treats factor modeling as a non-linear surface learning problem whe
 
 ---
 
+## System Architecture Pipeline
+
+![NeuralFactor System Architecture](docs/assets/system_pipeline.drawio.svg)
+
+---
+
 ## Documentation & Reading Order
 
 - **[High-Level Proposal & Concept Paper](docs/README.md):** The core thesis, motivations, and background.

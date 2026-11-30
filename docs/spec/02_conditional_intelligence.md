@@ -40,3 +40,9 @@ Factors exhibit non-stationary alpha. A momentum or value factor may deliver pos
 - Factor sensitivity curves across continuous macro dimensions (e.g. sensitivity to rising interest rates or elevated VIX).
 - Regime-conditioned performance attribution (evaluated strictly out-of-sample).
 - Time-varying dynamic factor weight trajectories.
+
+---
+
+## Architectural Visualization
+
+![FiLM Context Gating Architecture](../assets/film_gating.drawio.svg)
