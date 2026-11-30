@@ -26,7 +26,11 @@ Computing z-scores, quantile normalizations, or macroeconomic indicators across 
 
 ### Safeguards
 - **Cross-Sectional Normalization:** All cross-asset ranking and standardization (mean zero, unit variance) must be evaluated exclusively across assets present at timestamp $t$:
-  $$\tilde{x}_{i, t} = \frac{x_{i, t} - \mu_{X, t}}{\sigma_{X, t}}$$
+
+```math
+\tilde{x}_{i, t} = \frac{x_{i, t} - \mu_{X, t}}{\sigma_{X, t}}
+```
+
 - **Backward-Looking Time Windows:** Any time-series calculation (e.g. 21-day realized volatility, 12-month momentum) is computed strictly over the closed interval $[t-W, t]$.
 
 ---
