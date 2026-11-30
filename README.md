@@ -4,6 +4,8 @@ PyTorch framework exploring non-linear factor interactions and regime conditioni
 
 ![Status](https://img.shields.io/badge/status-design%20%26%20spec-orange)
 ![Python](https://img.shields.io/badge/python->=3.10-blue)
+![uv](https://img.shields.io/badge/package%20manager-uv-blueviolet)
+![Docker](https://img.shields.io/badge/docker-ready-blue)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
 ---
@@ -63,19 +65,38 @@ The framework models the non-linear interaction surface conditional on point-in-
 
 The project is currently in **Phase 0: Design & Specification**.
 
-### Installation (Development Mode)
+### Fast Setup with `uv` (Recommended)
 
 ```bash
 # Clone the repository
 git clone https://github.com/ryantr-statinops/neuralfactors.git
 cd neuralfactors
 
-# Create virtual environment
+# Create virtual environment and sync all dependencies
+uv sync --extra dev
+source .venv/bin/activate
+
+# Run tests
+uv run pytest
+```
+
+### Containerized Setup with Docker
+
+```bash
+# Start interactive development shell
+docker compose run --rm dev
+
+# Or run tests directly in container
+docker compose run --rm test
+```
+
+### Standard Pip Fallback
+
+```bash
 python3 -m venv venv
 source venv/bin/activate
-
-# Install package in editable mode with development dependencies
 pip install -e ".[dev]"
+pytest
 ```
 
 ---

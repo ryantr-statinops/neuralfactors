@@ -4,7 +4,26 @@
 
 NeuralFactor integrates explicit bilinear feature crossing with dynamic context gating and an optional deep residual branch.
 
-![NeuralFactor Model Topology](../assets/model_topology.drawio.svg)
+```
+Asset Factors (X_it) ──────┐
+                           ▼
+Macro Context (Z_t) ───► [FiLM Gate] ──► [Modulated Factors]
+                                               │
+                ┌──────────────────────────────┴──────────────────────────────┐
+                ▼                                                             ▼
+   [Explicit Cross Network (DCN)]                                  [Deep Non-Linear MLP]
+     (Interpretable Cross Terms)                                  (Residual Representation)
+  • Explicit bilinear degree-2/3 terms                         • Learns high-order non-linearities
+  • Weight matrix W_l directly readable                        • Black-box residual capacity
+                │                                                             │
+                └──────────────────────────────┬──────────────────────────────┘
+                                               ▼
+                                  [Concatenation / Fusion Layer]
+                                               ▼
+                                  [Cross-Sectional IC Rank Head]
+                                               ▼
+                                     Alpha Score \hat{r}
+```
 
 ### Interpretability Boundaries
 To maintain clarity regarding model interpretability:
@@ -18,6 +37,8 @@ To maintain clarity regarding model interpretability:
 
 ```text
 neuralfactor/
+├── .github/workflows/          # CI pipelines (GitHub Actions with setup-uv)
+├── .agents/                    # Multi-agent roles, rules, and workflows
 ├── configs/
 │   ├── dataset.yaml            # Universe definitions, dates, splits
 │   ├── factors.yaml            # Factor formula list and lookbacks
@@ -56,6 +77,10 @@ neuralfactor/
 │       ├── portfolio.py        # Turnover-penalized convex optimizer
 │       └── metrics.py          # Sharpe, IC, Rank IC, Drawdown, Turnover
 ├── tests/                      # Automated unit tests and leakage guards
+├── Dockerfile                  # Containerized research & training environment
+├── docker-compose.yml          # Container orchestration (dev, test, jupyter)
+├── pyproject.toml              # PEP 621 build configuration and tool options
+├── uv.lock                     # Deterministic dependency lockfile
 ├── train.py                    # Model training entrypoint
 ├── evaluate.py                 # Out-of-sample IC & interaction evaluation
 └── backtest.py                 # Vectorized portfolio simulation
@@ -65,7 +90,8 @@ neuralfactor/
 
 ## 6-Week Implementation Roadmap
 
-- **Week 1: Data Pipeline & Point-in-Time Alignment**
+- **Week 1: Data Pipeline & Environment Setup**
+  - Initialize reproducible virtual environment using `uv` and `Dockerfile`.
   - Download liquid ETF universe data (SPY, QQQ, IWM, sector ETFs).
   - Compute initial factor set (Momentum, Realized Volatility, Amihud illiquidity).
   - Implement `PurgedGroupTimeSeriesSplit` with point-in-time validation checks.

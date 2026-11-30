@@ -6,21 +6,37 @@ Thank you for contributing to NeuralFactor. This guide outlines development setu
 
 ## 1. Development Setup
 
+### Fast Setup with `uv` (Recommended)
+
 ```bash
 # 1. Clone repository
 git clone https://github.com/ryantr-statinops/neuralfactors.git
 cd neuralfactors
 
-# 2. Set up virtual environment
+# 2. Sync virtual environment and dependencies
+uv sync --extra dev
+source .venv/bin/activate
+
+# 3. (Optional) Install pre-commit hooks
+uv run pre-commit install
+```
+
+### Containerized Setup with Docker
+
+```bash
+# Start an interactive container session
+docker compose run --rm dev
+
+# Or run automated tests directly
+docker compose run --rm test
+```
+
+### Standard Pip Fallback
+
+```bash
 python3 -m venv venv
 source venv/bin/activate
-
-# 3. Install in editable mode with dev dependencies
 pip install -e ".[dev]"
-
-# 4. (Optional) Install pre-commit hooks
-pip install pre-commit
-pre-commit install
 ```
 
 ---
@@ -41,13 +57,13 @@ Before submitting a Pull Request, format and test your changes:
 
 ```bash
 # Format code
-black .
+uv run black .
 
 # Lint code
-ruff check . --fix
+uv run ruff check . --fix
 
 # Run test suite
-pytest
+uv run pytest
 ```
 
 ---
