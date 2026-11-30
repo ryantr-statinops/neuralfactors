@@ -3,7 +3,7 @@
 ## Project Overview
 NeuralFactor is a PyTorch research engine for exploring **non-linear financial factor interactions** and building **regime-conditional alpha models**. Instead of assuming linear/additive relationships like Fama-French, the project learns the function $\hat{r}_{i,t+1} = f_\theta(X_{i,t}, Z_t)$, where $X$ is an asset-level factor vector and $Z$ is the point-in-time macro/regime context. The scope covers four modules: interaction discovery (DCN), context modulation (FiLM), cross-sectional ranking (IC/rank losses), and a friction-aware portfolio engine.
 
-> Current status: **Phase 0 — Design & Specification**. The repository contains documentation and `pyproject.toml`; source code (`src/neuralfactor/`, `tests/`, `configs/`, `train.py`, `evaluate.py`, `backtest.py`) is not implemented yet and is only described in `docs/spec/06_architecture_and_roadmap.md`.
+> Current status: **Phase 0 — Design & Specification**. Documentation, packaging, `configs/`, and the empty `src/neuralfactor/` package skeleton exist. Model/engine implementations (`train.py`, `evaluate.py`, `backtest.py`) are not implemented yet; their planned layout is described in `docs/spec/06_architecture_and_roadmap.md`.
 
 ## Tech Stack & Environment
 - **Language & Runtime:** Python `>=3.10` (declared in `pyproject.toml`)
@@ -11,6 +11,8 @@ NeuralFactor is a PyTorch research engine for exploring **non-linear financial f
 - **Package Manager:** `pip` + `venv` (editable install via setuptools); no `uv`, Poetry, or Conda configuration
 - **Build backend:** `setuptools>=61.0` + `wheel`, with package discovery under `src/`
 - **Dev tooling (extra `dev`):** pytest, black, ruff, matplotlib, jupyter
+- **CI:** GitHub Actions runs `ruff check .`, `black --check .`, and `pytest` on Python 3.10-3.12
+- **Hooks:** optional `pre-commit` (trailing whitespace, YAML check, ruff, black)
 
 ## Build and Development Commands
 - **Environment setup:**
@@ -23,8 +25,7 @@ NeuralFactor is a PyTorch research engine for exploring **non-linear financial f
 - **Build package:** `python -m build` (requires the `build` package, which is not declared yet)
 
 ## Testing Commands
-- **Run Tests:** `pytest`
-  - The `tests/` directory **does not exist yet**; pytest is included in the `dev` extra.
+- **Run Tests:** `pytest` (config in `pyproject.toml`; `tests/` exists)
 - **Format:** `black .`
 - **Lint:** `ruff check .`
 
@@ -33,6 +34,8 @@ NeuralFactor is a PyTorch research engine for exploring **non-linear financial f
 - **Naming:** `snake_case` for modules/files (`interaction_discovery.py`, `portfolio.py`); `PascalCase` for classes; `snake_case` for functions and variables.
 - **PyTorch:** each layer/model is its own `nn.Module` (`dcn.py`, `film.py`, `net.py`); losses are kept separate in `losses.py`.
 - **Configuration:** hyperparameters and universes are loaded from YAML files in `configs/` (`dataset.yaml`, `factors.yaml`, `model.yaml`, `backtest.yaml`), not hard-coded.
+- **Tooling:** `ruff` (line length 100, rules E/W/F/I/UP/B) and `black` (line length 100); tests are pytest with `quick` / `slow` markers registered in `pyproject.toml`.
+- **Tensors:** document tensor shapes in comments (e.g. `# [N, K]`, `# [B, N, K]`).
 - **Mandatory quantitative principles:**
   - Every feature/regime must be **causal** (only use the $[t-W, t]$ window); never use full-sample data to normalize or cluster.
   - Cross-sectional normalization must only use assets present at time $t$.
@@ -47,3 +50,4 @@ NeuralFactor is a PyTorch research engine for exploring **non-linear financial f
 - Do not commit raw/processed data, model checkpoints, or experiment outputs.
 - Do not create features, labels, or normalization steps that could look ahead or leak information; every pipeline change must preserve point-in-time correctness.
 - Do not claim "white-box" behavior or superior performance without out-of-sample ablation results after transaction costs.
+- Follow `CONTRIBUTING.md` (Conventional Commits) and `.agents/rules/quant_discipline.md` for repository-wide rules.
