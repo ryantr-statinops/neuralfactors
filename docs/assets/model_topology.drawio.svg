@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="960" height="870" viewBox="0 0 960 870">
+  <defs>
+    <style type="text/css">
+      .input-box { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.5; rx: 8; }
+      .gate-box { fill: #fefce8; stroke: #ca8a04; stroke-width: 1.5; rx: 8; }
+      .core-box { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; rx: 8; }
+      .optional-box { fill: #f8fafc; stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 8; }
+      .output-box { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 1.5; rx: 8; }
+      .container { fill: none; stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 4 4; rx: 12; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: bold; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #475569; }
+      .tag { font-family: monospace; font-size: 10px; fill: #64748b; }
+      .sec-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: bold; fill: #64748b; letter-spacing: 0.5px; }
+      .arrow { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }
+      .connector { stroke: #475569; stroke-width: 1.5; fill: none; }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#475569" />
+    </marker>
+  </defs>
+
+  <!-- INPUTS -->
+  <rect x="80" y="80" width="300" height="60" class="input-box" />
+  <text x="100" y="105" class="title">Asset Factors X_it</text>
+  <text x="100" y="122" class="subtitle">Standardized cross-sectional vector ∈ ℝ^K</text>
+  <text x="100" y="136" class="tag">Momentum · Volatility · Liquidity · Value</text>
+
+  <rect x="580" y="80" width="300" height="60" class="input-box" />
+  <text x="600" y="105" class="title">Macro Context Z_t</text>
+  <text x="600" y="122" class="subtitle">Strictly causal regime vector ∈ ℝ^M</text>
+  <text x="600" y="136" class="tag">Yield slope · VIX · Breadth · Illiquidity</text>
+
+  <!-- FiLM GATE AND MODULATION -->
+  <rect x="230" y="185" width="500" height="100" class="gate-box" />
+  <text x="255" y="211" class="title">FiLM Context Gate + Modulation</text>
+  <text x="255" y="234" class="subtitle">γ(Z_t), β(Z_t) = MLP_gate(Z_t)</text>
+  <text x="255" y="253" class="subtitle">X̃_it = γ(Z_t) ⊙ X_it + β(Z_t)</text>
+  <text x="255" y="273" class="tag">Shared gate parameters across all N assets</text>
+
+  <path d="M 230 140 L 230 165 L 330 165 L 330 185" class="arrow" />
+  <path d="M 730 140 L 730 165 L 630 165 L 630 185" class="arrow" />
+
+  <!-- MODULATED FACTORS -->
+  <rect x="330" y="322" width="300" height="68" class="core-box" />
+  <text x="350" y="351" class="title">Modulated Factor Vector X̃_it</text>
+  <text x="350" y="368" class="subtitle">Regime-conditioned representation</text>
+  <text x="350" y="383" class="tag">γ-scaled and β-shifted asset factors</text>
+
+  <path d="M 480 285 L 480 322" class="arrow" />
+
+  <!-- DUAL STREAM SPLIT -->
+  <path d="M 480 390 L 480 412 L 235 412 L 235 440" class="arrow" />
+  <path d="M 480 412 L 725 412 L 725 440" class="arrow" />
+
+  <!-- INTERPRETABLE CROSS STREAM -->
+  <rect x="70" y="440" width="330" height="130" class="core-box" />
+  <text x="90" y="466" class="title">Explicit Cross Network (DCN-v2)</text>
+  <text x="90" y="484" class="subtitle">Interpretable bilinear cross terms</text>
+  <text x="90" y="506" class="tag">• Explicit factor-pair interactions</text>
+  <text x="90" y="523" class="tag">• Weight matrices W_l are inspectable</text>
+  <text x="90" y="540" class="tag">• Second-order attribution heatmaps</text>
+  <text x="90" y="560" class="subtitle" font-weight="bold" fill="#2563eb">Interpretable stream</text>
+
+  <!-- OPTIONAL RESIDUAL STREAM -->
+  <rect x="560" y="440" width="330" height="130" class="optional-box" />
+  <text x="580" y="466" class="title">Deep Non-Linear MLP</text>
+  <text x="580" y="484" class="subtitle">Residual representation branch</text>
+  <text x="580" y="506" class="tag">• Learns high-order non-linearities</text>
+  <text x="580" y="523" class="tag">• Absorbs residual structure</text>
+  <text x="580" y="540" class="tag">• Ablated during evaluation</text>
+  <text x="580" y="560" class="subtitle" font-weight="bold" fill="#64748b">Optional branch</text>
+
+  <!-- STREAM JOIN -->
+  <path d="M 235 570 L 235 595 L 480 595" class="connector" />
+  <path d="M 725 570 L 725 595 L 480 595" class="connector" />
+  <path d="M 480 595 L 480 610" class="arrow" />
+
+  <!-- FUSION -->
+  <rect x="300" y="610" width="360" height="55" class="core-box" />
+  <text x="320" y="634" class="title">Concatenation / Fusion Layer</text>
+  <text x="320" y="651" class="subtitle">DCN representation ⊕ optional MLP representation</text>
+
+  <path d="M 480 665 L 480 695" class="arrow" />
+
+  <!-- RANKING HEAD -->
+  <rect x="280" y="695" width="400" height="62" class="core-box" />
+  <text x="300" y="719" class="title">Cross-Sectional IC Rank Head</text>
+  <text x="300" y="736" class="subtitle">Differentiable IC / Soft-Rank Spearman objective</text>
+  <text x="300" y="751" class="tag">Cross-sectional scores</text>
+
+  <path d="M 480 757 L 480 785" class="arrow" />
+
+  <!-- OUTPUT -->
+  <rect x="345" y="785" width="270" height="55" class="output-box" />
+  <text x="365" y="809" class="title">Alpha Score r̂_it</text>
+  <text x="365" y="826" class="subtitle">Cross-sectional prediction</text>
+</svg>

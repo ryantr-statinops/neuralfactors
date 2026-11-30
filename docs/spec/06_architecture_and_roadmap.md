@@ -4,26 +4,7 @@
 
 NeuralFactor integrates explicit bilinear feature crossing with dynamic context gating and an optional deep residual branch.
 
-```
-Asset Factors (X_it) ──────┐
-                           ▼
-Macro Context (Z_t) ───► [FiLM Gate] ──► [Modulated Factors]
-                                               │
-                ┌──────────────────────────────┴──────────────────────────────┐
-                ▼                                                             ▼
-   [Explicit Cross Network (DCN)]                                  [Deep Non-Linear MLP]
-     (Interpretable Cross Terms)                                  (Residual Representation)
-  • Explicit bilinear degree-2/3 terms                         • Learns high-order non-linearities
-  • Weight matrix W_l directly readable                        • Black-box residual capacity
-                │                                                             │
-                └──────────────────────────────┬──────────────────────────────┘
-                                               ▼
-                                  [Concatenation / Fusion Layer]
-                                               ▼
-                                  [Cross-Sectional IC Rank Head]
-                                               ▼
-                                     Alpha Score \hat{r}
-```
+![NeuralFactor Model Topology](../assets/model_topology.drawio.svg)
 
 ### Interpretability Boundaries
 To maintain clarity regarding model interpretability:
