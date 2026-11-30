@@ -8,26 +8,36 @@ NeuralFactor is a PyTorch research engine for exploring **non-linear financial f
 ## Tech Stack & Environment
 - **Language & Runtime:** Python `>=3.10` (declared in `pyproject.toml`)
 - **Core Frameworks:** PyTorch `>=2.0`, NumPy, pandas, SciPy, PyArrow, PyYAML
-- **Package Manager:** `pip` + `venv` (editable install via setuptools); no `uv`, Poetry, or Conda configuration
+- **Package & Environment Manager:** `uv` (recommended) with deterministic `uv.lock`, plus standard `pip` + `venv` compatibility
+- **Containerization:** Docker (`Dockerfile`, `docker-compose.yml`)
 - **Build backend:** `setuptools>=61.0` + `wheel`, with package discovery under `src/`
 - **Dev tooling (extra `dev`):** pytest, black, ruff, matplotlib, jupyter
-- **CI:** GitHub Actions runs `ruff check .`, `black --check .`, and `pytest` on Python 3.10-3.12
-- **Hooks:** optional `pre-commit` (trailing whitespace, YAML check, ruff, black)
+- **CI:** GitHub Actions runs `ruff`, `black`, and `pytest` across Python 3.10-3.12 using `astral-sh/setup-uv`
+- **Hooks:** `pre-commit` (trailing whitespace, YAML check, ruff, black)
 
 ## Build and Development Commands
-- **Environment setup:**
+- **Environment setup (uv - Recommended):**
+  ```bash
+  uv sync --extra dev
+  source .venv/bin/activate
+  ```
+- **Environment setup (Docker):**
+  ```bash
+  docker compose run --rm dev
+  ```
+- **Environment setup (Traditional pip):**
   ```bash
   python3 -m venv venv
   source venv/bin/activate
   pip install -e ".[dev]"
   ```
 - **Development:** no entrypoint yet (planned: `train.py`, `evaluate.py`, `backtest.py`) — **not present in the repo**
-- **Build package:** `python -m build` (requires the `build` package, which is not declared yet)
 
 ## Testing Commands
-- **Run Tests:** `pytest` (config in `pyproject.toml`; `tests/` exists)
-- **Format:** `black .`
-- **Lint:** `ruff check .`
+- **Run Tests (uv):** `uv run pytest`
+- **Run Tests (Docker):** `docker compose run --rm test`
+- **Format:** `uv run black .`
+- **Lint:** `uv run ruff check .`
 
 ## Coding Style & Conventions (Inferred)
 - **Layout:** src-layout — library code lives under `src/neuralfactor/`, split by domain into `data/`, `factors/`, `models/`, `engine/`, `backtest/`.

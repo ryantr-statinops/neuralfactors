@@ -26,7 +26,8 @@ These rules are strictly enforced for all code generated or reviewed in this rep
 
 ---
 
-## 4. Code & Repository Hygiene
+## 4. Code & Environment Reproducibility
+- **Deterministic Environments:** Always verify dependencies against `uv.lock` or container builds (`Dockerfile`) to prevent version drift in numerical outputs.
 - **No Large Data or Weight Commits:** Never commit `.parquet`, `.csv`, `.h5`, or `.pth` files.
 - **Tooling Compliance:** All Python files must pass `ruff check .` and `black --check .`.
 - **Typing & Tensor Shapes:** Document tensor shapes in comments (e.g., `# [N, K]` or `# [B, N, K]`).
