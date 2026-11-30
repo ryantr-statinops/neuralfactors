@@ -51,7 +51,11 @@ Discovers which factor pairs or combinations generate predictive non-linear sign
 ### Module B: Conditional Factor Intelligence
 Uncovers under what market conditions factors perform or decay.
 - **Mechanism:** Feature-wise Linear Modulation (FiLM) where context network outputs scale ($\gamma(Z_t)$) and shift ($\beta(Z_t)$) parameters applied to asset factors:
-  $$\tilde{X}_{i, t} = \gamma(Z_t) \odot X_{i, t} + \beta(Z_t)$$
+
+```math
+\tilde{X}_{i, t} = \gamma(Z_t) \odot X_{i, t} + \beta(Z_t)
+```
+
 - **Strict Rule:** $Z_t$ must be strictly causal (backward-looking rolling windows $[t-W, t]$). No full-sample lookahead clustering is permitted.
 
 ### Module C: Neural Cross-Sectional Ranking
@@ -61,8 +65,12 @@ Generates cross-sectional alpha scores ($z$-scores) for universe assets at each 
 ### Module D: Neural Factor Portfolio Engine
 Translates alpha rankings into executable portfolio weights while managing market frictions and risk.
 - **Mechanism:** Turnover- and cost-penalized convex optimization:
-  $$\max_{w} \left( w^T \hat{\alpha}_t - \frac{\lambda}{2} w^T \Sigma_t w - \sum_{i=1}^N C_{i, t} |\Delta w_i| - \kappa \|\Delta w\|_1 \right)$$
-  subject to dollar neutrality ($\sum w_i = 0$), leverage bounds ($\|w\|_1 \le L_{\text{max}}$), position limits, and factor neutrality.
+
+```math
+\max_{w} \left( w^T \hat{\alpha}_t - \frac{\lambda}{2} w^T \Sigma_t w - \sum_{i=1}^N C_{i, t} |\Delta w_i| - \kappa \|\Delta w\|_1 \right)
+```
+
+subject to dollar neutrality ($\sum w_i = 0$), leverage bounds ($\|w\|_1 \le L_{\text{max}}$), position limits, and factor neutrality.
 
 ---
 
