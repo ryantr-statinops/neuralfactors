@@ -1,0 +1,15 @@
+.git
+.github
+.agents
+.venv
+venv/
+__pycache__
+*.pyc
+*.parquet
+*.csv
+*.h5
+*.pth
+*.pt
+data/
+checkpoints/
+experiments/
