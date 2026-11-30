@@ -43,13 +43,17 @@ data/context/
 *.h5
 *.csv
 
-# Model checkpoints
+# Model checkpoints & runs
 *.pth
 *.pt
 *.onnx
 *.bin
 experiments/
 checkpoints/
+
+# Testing & quality
+.pytest_cache/
+.ruff_cache/
 
 # IDE / Editor
 .vscode/
