@@ -1,0 +1,49 @@
+# AGENTS.md
+
+## Project Overview
+NeuralFactor is a PyTorch research engine for exploring **non-linear financial factor interactions** and building **regime-conditional alpha models**. Instead of assuming linear/additive relationships like Fama-French, the project learns the function $\hat{r}_{i,t+1} = f_\theta(X_{i,t}, Z_t)$, where $X$ is an asset-level factor vector and $Z$ is the point-in-time macro/regime context. The scope covers four modules: interaction discovery (DCN), context modulation (FiLM), cross-sectional ranking (IC/rank losses), and a friction-aware portfolio engine.
+
+> Current status: **Phase 0 — Design & Specification**. The repository contains documentation and `pyproject.toml`; source code (`src/neuralfactor/`, `tests/`, `configs/`, `train.py`, `evaluate.py`, `backtest.py`) is not implemented yet and is only described in `docs/spec/06_architecture_and_roadmap.md`.
+
+## Tech Stack & Environment
+- **Language & Runtime:** Python `>=3.10` (declared in `pyproject.toml`)
+- **Core Frameworks:** PyTorch `>=2.0`, NumPy, pandas, SciPy, PyArrow, PyYAML
+- **Package Manager:** `pip` + `venv` (editable install via setuptools); no `uv`, Poetry, or Conda configuration
+- **Build backend:** `setuptools>=61.0` + `wheel`, with package discovery under `src/`
+- **Dev tooling (extra `dev`):** pytest, black, ruff, matplotlib, jupyter
+
+## Build and Development Commands
+- **Environment setup:**
+  ```bash
+  python3 -m venv venv
+  source venv/bin/activate
+  pip install -e ".[dev]"
+  ```
+- **Development:** no entrypoint yet (planned: `train.py`, `evaluate.py`, `backtest.py`) — **not present in the repo**
+- **Build package:** `python -m build` (requires the `build` package, which is not declared yet)
+
+## Testing Commands
+- **Run Tests:** `pytest`
+  - The `tests/` directory **does not exist yet**; pytest is included in the `dev` extra.
+- **Format:** `black .`
+- **Lint:** `ruff check .`
+
+## Coding Style & Conventions (Inferred)
+- **Layout:** src-layout — library code lives under `src/neuralfactor/`, split by domain into `data/`, `factors/`, `models/`, `engine/`, `backtest/`.
+- **Naming:** `snake_case` for modules/files (`interaction_discovery.py`, `portfolio.py`); `PascalCase` for classes; `snake_case` for functions and variables.
+- **PyTorch:** each layer/model is its own `nn.Module` (`dcn.py`, `film.py`, `net.py`); losses are kept separate in `losses.py`.
+- **Configuration:** hyperparameters and universes are loaded from YAML files in `configs/` (`dataset.yaml`, `factors.yaml`, `model.yaml`, `backtest.yaml`), not hard-coded.
+- **Mandatory quantitative principles:**
+  - Every feature/regime must be **causal** (only use the $[t-W, t]$ window); never use full-sample data to normalize or cluster.
+  - Cross-sectional normalization must only use assets present at time $t$.
+  - Validation must use **purged + embargoed walk-forward** (gap $\ge H + \text{embargo}$); no K-fold or random shuffling.
+  - All performance metrics must be **net-of-cost**, reported with turnover and breakeven cost.
+- **Math:** formulas in documentation use ```math``` code blocks (not `$$`).
+- **Data & artifacts:** `data/`, `*.parquet`, `*.csv`, `*.pth`, `checkpoints/`, and `experiments/` are gitignored — do not commit them.
+
+## Restrictions & Rules
+- Do not add new libraries (dependencies) unless explicitly requested.
+- Always re-run the Testing command after modifying source code.
+- Do not commit raw/processed data, model checkpoints, or experiment outputs.
+- Do not create features, labels, or normalization steps that could look ahead or leak information; every pipeline change must preserve point-in-time correctness.
+- Do not claim "white-box" behavior or superior performance without out-of-sample ablation results after transaction costs.
