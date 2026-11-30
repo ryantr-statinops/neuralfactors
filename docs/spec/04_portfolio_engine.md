@@ -7,7 +7,7 @@ Translate raw cross-sectional model scores into executable portfolio target weig
 Many quantitative strategies exhibit appealing gross return profiles that rapidly vanish once realistic transaction fees, borrow costs, and bid-ask slippage are applied.
 
 ## Inputs
-- Expected alpha score vector: $\hat{\alpha}_t \in \mathbb{R}^N$ from Module 03.
+- Expected alpha score vector: $X_{\alpha} \in \mathbb{R}^N$ from Module 03.
 - Asset covariance matrix: $\Sigma_t \in \mathbb{R}^{N \times N}$ (estimated via rolling shrinkage, Ledoit-Wolf, or multi-factor risk models).
 - Transaction cost vector: $C_t \in \mathbb{R}^N$ representing proportional bid-ask spread and estimated market impact ($C_{i, t} \approx \text{fee} + \frac{1}{2}\text{spread}_i$).
 - Current portfolio weights: $w_{\text{prev}} \in \mathbb{R}^N$.
@@ -33,13 +33,32 @@ The optimization is subject to realistic execution and mandate bounds:
 
 1. **Dollar Neutrality / Leverage Bound:**
    - Long/Short dollar-neutral mandate:
-     $$\sum_{i=1}^N w_i = 0, \quad \|w\|_1 = \sum_{i=1}^N |w_i| \le L_{\text{max}} \quad (\text{typically } L_{\text{max}} = 1.0 \text{ or } 2.0)$$
+
+```math
+\sum_{i=1}^N w_i = 0, \quad \|w\|_1 = \sum_{i=1}^N |w_i| \le L_{\text{max}}
+```
+
    - Long-Only fully-invested mandate:
-     $$\sum_{i=1}^N w_i = 1.0, \quad w_i \ge 0 \quad \forall i$$
+
+```math
+\sum_{i=1}^N w_i = 1.0, \quad w_i \ge 0 \quad \forall i
+```
+
 2. **Individual Position Limits:**
-   $$w_{\text{min}} \le w_i \le w_{\text{max}} \quad (\text{e.g. } -0.05 \le w_i \le 0.05 \text{ for a 50-stock long/short book})$$
+
+```math
+w_{\text{min}} \le w_i \le w_{\text{max}}
+```
+
+   *(e.g. $-0.05 \le w_i \le 0.05$ for a 50-stock long/short book)*
+
 3. **Sector & Factor Neutrality Constraints:**
-   $$B_t^T w = 0 \quad (\text{zero net exposure to sector dummies and market beta})$$
+
+```math
+B_t^T w = 0
+```
+
+   *(zero net exposure to sector dummies and market beta)*
 
 ## Benchmark Strategies
 - **Quantile Top-Bottom Spread:** Simple heuristic allocating equal weight to Top 20% (long) and Bottom 20% (short).
