@@ -1,0 +1,31 @@
+# Factor definitions.
+# See docs/spec/01_interaction_discovery.md and docs/spec/02_conditional_intelligence.md.
+asset_factors:
+  momentum_12_1:
+    lookback_days: 252
+    skip_days: 21
+  momentum_3m:
+    lookback_days: 63
+  realized_vol_21:
+    window_days: 21
+    annualization: 252
+  reversal_5:
+    lookback_days: 5
+  amihud_21:
+    window_days: 21
+  turnover_21:
+    window_days: 21
+
+# Z_t: strictly causal context, computed over the closed window [t-W, t].
+context_factors:
+  realized_vol_regime:
+    window_days: 21
+    zscore_window_days: 252
+  yield_curve_slope:
+    source: treasury
+  liquidity_stress:
+    proxy: amihud_cross_sectional_mean
+
+normalization:
+  method: cross_sectional_zscore
+  clip_sigma: 3.0

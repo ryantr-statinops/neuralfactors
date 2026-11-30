@@ -1,0 +1,25 @@
+# Universe and time-split definitions.
+# See docs/spec/05_quant_traps_and_validation.md for the point-in-time rules.
+universe:
+  name: liquid_etfs
+  tickers: [SPY, QQQ, IWM, XLF, XLE, XLK, TLT, GLD, EEM]
+  start: "2010-01-01"
+  end: null # null = latest available date
+  frequency: 1d
+  price_field: adj_close
+
+labels:
+  horizon_days: 5 # H: forward return horizon
+  return_type: log
+
+splits:
+  scheme: purged_walk_forward
+  train_days: 756
+  test_days: 126
+  purge_days: 5 # must be >= labels.horizon_days
+  embargo_days: 10
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  context: data/context
