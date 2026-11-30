@@ -1,22 +1,30 @@
 # Module 02: Conditional Factor Intelligence
 
 ## Goal
-Map out the macro, liquidity, and volatility regimes under which specific factors (or combinations) perform, decay, or invert.
+Map out how macro, liquidity, and volatility regimes govern factor behavior, determining when signals perform, decay, or invert.
 
 ## The Problem
-Factors do not have stationary alpha. A factor can exhibit strong positive IC during easing cycles with low volatility, and then turn sharply negative during sudden liquidity crunches.
+Factors exhibit non-stationary alpha. A momentum or value factor may deliver positive Information Coefficients (IC) during easing cycles with low volatility, only to suffer severe drawdowns during liquidity crunches or market inflection points.
 
 ## Inputs
 - Asset factor vector: $X_{i, t} \in \mathbb{R}^K$.
 - Market context vector: $Z_t \in \mathbb{R}^M$.
-  - Yield curve slope (e.g. 10Y - 2Y).
-  - Market index realized volatility / implied volatility (VIX proxy).
-  - Breadth (% of universe trading above 50-day / 200-day SMA).
-  - Aggregate liquidity indicator (Amihud illiquidity index).
+  - Yield curve slope (e.g. 10Y minus 2Y Treasury constant maturity).
+  - Market index realized volatility / implied volatility proxy (e.g. 21-day rolling RV, VIX).
+  - Market breadth (% of universe trading above 50-day / 200-day SMA).
+  - Aggregate liquidity indicator (e.g. market-wide Amihud illiquidity index).
+
+## Point-in-Time Discipline for Context Vector $Z_t$
+
+> [!IMPORTANT]
+> To prevent lookahead bias (leakage), $Z_t$ must be strictly causal and backward-looking:
+> 1. **No In-Sample Thresholds:** Regimes (such as Bull/Bear or High/Low Volatility) cannot be defined using full-dataset quantiles or hindsight clustering.
+> 2. **Rolling Estimation Windows:** Every percentile, mean, or standard deviation transformation applied to macro variables must use rolling lookback windows $[t-W, t]$ (e.g. $W = 252$ trading days) or expanding history available strictly up to timestamp $t$.
+> 3. **Walk-Forward Regime Models:** If an unsupervised clustering model (e.g. Hidden Markov Model or Gaussian Mixture) is used to detect discrete regimes, it must be fitted iteratively within the walk-forward training split without seeing evaluation fold data.
 
 ## Mechanism
 - **Feature-wise Linear Modulation (FiLM):**
-  A context sub-network takes $Z_t$ and outputs scaling and shifting parameters for the asset-level factor vector:
+  A dedicated context sub-network processes $Z_t$ to compute per-feature scale ($\gamma$) and shift ($\beta$) parameters:
 
 ```math
 \gamma(Z_t), \beta(Z_t) = \text{MLP}_{\text{gate}}(Z_t)
@@ -25,9 +33,10 @@ Factors do not have stationary alpha. A factor can exhibit strong positive IC du
 \tilde{X}_{i, t} = \gamma(Z_t) \odot X_{i, t} + \beta(Z_t)
 ```
 
-- This lets macro conditions dynamically amplify, mute, or invert specific factors without inflating model parameters.
+- **Dynamic Signal Modulation:**
+  This allows macro conditions to dynamically amplify, mute, or invert specific asset factors before cross-interaction modeling, maintaining parameter efficiency without training disconnected models per regime.
 
 ## Outputs
-- Factor sensitivity curves across macro dimensions.
-- Regime-conditioned performance attribution (e.g. Bull vs Bear, Low-Vol vs High-Vol).
-- Time-varying dynamic factor weights.
+- Factor sensitivity curves across continuous macro dimensions (e.g. sensitivity to rising interest rates or elevated VIX).
+- Regime-conditioned performance attribution (evaluated strictly out-of-sample).
+- Time-varying dynamic factor weight trajectories.
