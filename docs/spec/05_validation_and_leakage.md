@@ -1,62 +1,64 @@
-# Module 05: Quant Traps & Validation
+# Module 05: Validation & Leakage Safeguards
 
-## Empirical Realities in Financial Machine Learning
-
-In quantitative finance, many published backtest findings and machine learning results fail to replicate out-of-sample or live in production. As highlighted extensively in literature (e.g. Marcos López de Prado's *Advances in Financial Machine Learning*, 2018; Campbell Harvey et al., *...and the Cross-Section of Expected Returns*, 2016), standard cross-validation techniques developed for independent and identically distributed (i.i.d.) computer vision or NLP benchmarks produce severe backtest overfitting when applied naively to financial time series.
-
-NeuralFactor embeds strict algorithmic safeguards against four major categories of empirical errors.
+## Objective
+Establish strict algorithmic defenses against data leakage, overlapping labels, survivorship bias, and transaction cost distortions in backtesting.
 
 ---
 
-## 1. Survivorship Bias & Universe Selection
+## 1. Purged & Embargoed Cross-Validation
 
-### The Risk
-Constructing an equity universe based on today's active index constituents (e.g. pulling historical data for the current 500 members of the S&P 500) systematically introduces survivorship bias. It excludes companies that went bankrupt, were acquired, or were delisted during the historical sample, heavily inflating historical factor performance.
+### Problem
+When predicting $H$-day forward returns ($r_{t \to t+H}$), successive daily observations share $H-1$ days of identical market price evolution. Standard K-fold or random train/test splits cause training samples to directly leak future price moves into test folds.
 
-### Safeguards
-- **Point-in-Time Index Constituents:** If researching individual equities, historical universe membership must be reconstructed as it was known on each rebalance date, including delisting returns and terminal payouts.
-- **Liquid ETF Universe Alternative (Phase 1 Baseline):** For initial research and development, NeuralFactor recommends starting with a universe of liquid broad-market and sector/asset-class ETFs (e.g. SPY, QQQ, IWM, XLF, XLE, XLK, TLT, GLD, EEM). ETFs trade continuously with high liquidity, minimal survivorship distortion, and reliable public historical records.
+### Safeguard
+NeuralFactor uses Purged and Embargoed Walk-Forward Validation:
+
+![Purged and Embargoed Validation Timeline](../assets/purged_walk_forward.drawio.svg)
+
+1. **Purging:** Any training observation whose forward prediction window overlaps with the start of the test split is discarded:
+   
+```math
+\text{Purge Window} = [t_{\text{test\_start}} - H, \, t_{\text{test\_start}}]
+```
+
+2. **Embargoing:** An additional buffer period (5–10 trading days) is dropped immediately after the test fold before starting subsequent training folds to eliminate autoregressive serial correlation.
 
 ---
 
-## 2. Point-in-Time Feature Alignment (Lookahead Bias)
+## 2. Point-in-Time Feature Alignment
 
-### The Risk
-Computing z-scores, quantile normalizations, or macroeconomic indicators across the entire multi-year dataset allows future distributional knowledge to leak backward into early historical training samples.
+### Problem
+Standardizing features using mean and variance computed over the entire historical dataset leaks future distributional properties backward into historical samples.
 
-### Safeguards
-- **Cross-Sectional Normalization:** All cross-asset ranking and standardization (mean zero, unit variance) must be evaluated exclusively across assets present at timestamp $t$:
+### Safeguard
+- **Cross-Sectional Standardization:** Asset features are normalized exclusively across assets present at timestamp $t$:
 
 ```math
 \tilde{x}_{i, t} = \frac{x_{i, t} - \mu_{X, t}}{\sigma_{X, t}}
 ```
 
-- **Backward-Looking Time Windows:** Any time-series calculation (e.g. 21-day realized volatility, 12-month momentum) is computed strictly over the closed interval $[t-W, t]$.
+- **Causal Lookback Windows:** Any time-series metric (e.g. 21-day realized volatility, 12-month momentum) is calculated strictly over the closed backward interval $[t-W, t]$.
 
 ---
 
-## 3. Overlapping Forward Labels (Information Leakage)
+## 3. Survivorship Bias Mitigation
 
-### The Risk
-When forecasting $H$-day forward returns ($r_{t \to t+H}$), daily samples share $H-1$ days of identical market price evolution. Standard K-fold or random cross-validation randomly shuffles observations, causing training samples to directly leak future ground-truth price movements into test folds.
+### Problem
+Evaluating factor strategies exclusively on today's active index constituents (e.g., current S&P 500 members) excludes companies that went bankrupt, merged, or were delisted, artificially inflating historical strategy performance.
 
-### Safeguards
-NeuralFactor implements **Purged and Embargoed Walk-Forward Validation**:
-
-![Purged and Embargoed Validation Timeline](../assets/purged_walk_forward.drawio.svg)
-
-- **Purging:** Any training observation whose forward label horizon overlaps with the start of the test fold is discarded.
-- **Embargoing:** A post-test buffer period (e.g. 5–10 trading days) is dropped before starting the subsequent training fold to prevent autoregressive memory leakage.
+### Safeguard
+- **Baseline Universe (Phase 1):** Research begins with a liquid ETF universe (e.g. SPY, QQQ, IWM, XLF, XLE, XLK, TLT, GLD, EEM). ETFs trade continuously with high liquidity, eliminate delisting distortions, and provide reliable public price histories.
+- **Single-Stock Universe (Phase 2):** When scaling to individual equities, historical constituent membership must be reconstructed point-in-time on each historical rebalance date, incorporating delisting returns.
 
 ---
 
-## 4. Turnover & Execution Cost Illusion
+## 4. Net-of-Cost Evaluation
 
-### The Risk
-High daily rank churn generates enticing gross returns on paper that completely evaporate under realistic market frictions.
+### Problem
+Strategies that trade high-turnover signals can show attractive gross returns that turn negative once realistic execution costs are deducted.
 
-### Safeguards
-- All evaluation tearsheets compute **net-of-cost performance** across conservative fee tiers:
-  - Large-Cap / Liquid ETFs: 5–10 bps per side.
-  - Mid-Cap / Individual Equities: 15–25 bps per side.
-- Evaluation metrics track annualized turnover, breakeven transaction costs (the friction level where Sharpe drops to zero), and strategy capacity.
+### Safeguard
+All backtest reports must report performance net of trading fees:
+- Liquid ETF universe: 5–10 bps per side.
+- Individual equity universe: 15–25 bps per side.
+- Metrics must track monthly turnover and the breakeven cost limit where net Sharpe falls to zero.
