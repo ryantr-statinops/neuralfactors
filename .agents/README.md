@@ -7,7 +7,7 @@ Central entry point and reference guide for AI agents operating in the NeuralFac
 ## Directory Reference
 
 - **[Rules: Quantitative Discipline](rules/quant_discipline.md):** Non-negotiable mathematical, statistical, and data leakage rules.
-- **[Roles: Agent Roles & Responsibilities](roles/agent_roles.md):** Persona specifications (`quant-researcher`, `ml-engineer`, `backtest-engineer`, `code-reviewer`).
+- **[Roles: Task Rotation & Responsibilities](roles/agent_roles.md):** Role lifecycle (`researcher` $\to$ `implementer` $\to$ `tester` $\to$ `reviewer`) mapped to specific task types.
 - **`skills/`:** Reusable agent skill procedures and tool definitions (empty, to be populated).
 - **`workflows/`:** Multi-step agent workflow scripts (empty, to be populated).
 
