@@ -1,43 +1,55 @@
 # Module 03: Cross-Sectional Ranking
 
-## Goal
-Generate calibrated, standardized cross-sectional alpha scores for asset selection across the target universe.
+## Objective
+Train neural models to rank assets within each cross-section directly by maximizing rank correlation, avoiding the noise and outlier sensitivity of point regression losses.
 
-## The Problem
-Predicting absolute asset returns via regression losses (MSE/MAE) forces models to overfit rare extreme outliers (e.g. single-stock earnings gaps). In portfolio construction, relative ranking across the cross-section matters far more than point return accuracy.
+## Problem Statement
+Standard machine learning models predict future absolute return using Mean Squared Error (MSE):
 
-## Inputs
-- Modulated and crossed factors from Modules 01 & 02 across all $N$ assets at timestamp $t$.
-- Realized forward cross-sectional returns: $y_t \in \mathbb{R}^N$ (e.g. forward 5-day excess return).
+```math
+\mathcal{L}_{\text{MSE}} = \frac{1}{N} \sum_{i=1}^N (\hat{r}_{i, t+1} - r_{i, t+1})^2
+```
 
-## Loss Formulations: Pearson vs. Differentiable Spearman
+In financial returns, this approach has two major failure modes:
+1. **Low Signal-to-Noise Ratio:** Daily single-stock returns are dominated by idiosyncratic noise and market-wide drift, not factor alpha.
+2. **Outlier Distortion:** Extreme moves (e.g. 30% earnings surprises) dominate MSE gradients, forcing the model to fit tail anomalies at the expense of consistent relative ranking across the remaining 95% of the universe.
 
-Because exact Spearman ranking relies on sorting (a step function with zero derivatives almost everywhere), exact Spearman correlation cannot be differentiated directly. NeuralFactor provides two principled alternatives:
+In cross-sectional equity trading, absolute point prediction is unnecessary; portfolio construction requires only relative rank ordering of assets at timestamp $t$.
 
-### 1. Cross-Sectional Pearson Correlation Loss
-When both model outputs $\hat{y}_t$ and labels $y_t$ are standardized cross-sectionally to zero mean and unit variance at each timestamp $t$, the sample Pearson correlation directly measures linear rank alignment:
+## Inputs & Outputs
+- **Inputs:** Modulated and crossed factors $\tilde{X}_t \in \mathbb{R}^{N \times K}$ from Modules 01 & 02 across $N$ assets at timestamp $t$.
+- **Target:** Forward returns $y_t \in \mathbb{R}^N$ (e.g., 5-day forward return).
+- **Output:** Calibrated cross-sectional alpha score $\hat{y}_t \in \mathbb{R}^N$ ($z$-scored across universe).
+
+---
+
+## Loss Formulations
+
+Exact Spearman rank correlation relies on sorting, which is a step function with zero derivatives almost everywhere. NeuralFactor implements two differentiable rank objectives:
+
+### 1. Cross-Sectional Pearson Correlation Loss (Differentiable IC)
+When both predictions $\hat{y}_t$ and true returns $y_t$ are standardized to zero mean and unit variance cross-sectionally at each timestamp $t$, sample Pearson correlation directly aligns with linear ranking:
 
 ```math
 \mathcal{L}_{\text{Pearson-IC}} = - \frac{\sum_{i=1}^N (\hat{y}_{i, t} - \bar{\hat{y}}_t)(y_{i, t} - \bar{y}_t)}{\sqrt{\sum_{i=1}^N (\hat{y}_{i, t} - \bar{\hat{y}}_t)^2 \sum_{i=1}^N (y_{i, t} - \bar{y}_t)^2}}
 ```
 
+This loss is scale-invariant, computationally fast, and penalizes rank inversions directly without being distorted by market-wide market beta drift.
+
 ### 2. Differentiable Soft-Rank Spearman Loss
-To optimize non-linear ranking directly, we use a continuous relaxation of the ranking operator:
-- **Pairwise Sigmoid Approximation:** Approximate the rank of asset $i$ relative to asset $j$ using a logistic sigmoid:
+To optimize non-linear ranking directly, the discontinuous sorting operator is replaced by a continuous sigmoid relaxation:
+
+- **Soft-Rank Approximation:** The rank of asset $i$ is approximated by summing pairwise sigmoid probabilities against all other assets:
 
 ```math
 \tilde{\text{rank}}_i = 1 + \sum_{j \ne i} \sigma\left(\frac{\hat{y}_i - \hat{y}_j}{\tau}\right)
 ```
 
-  where $\tau > 0$ is a temperature hyperparameter controlling smoothness.
-- **Differentiable Pearson on Soft-Ranks:** The standard Pearson correlation is then computed between soft-ranks $\tilde{\text{rank}}(\hat{y})$ and true ranks $\text{rank}(y)$, yielding a differentiable surrogate for Spearman's $\rho$.
-- **ListNet / Top-$K$ Cross-Entropy:** Alternatively, softmax probability distributions over cross-sectional permutations are compared using KL divergence:
+  where $\sigma(u) = \frac{1}{1 + e^{-u}}$ and $\tau > 0$ is a temperature parameter controlling smoothness.
+- **Differentiable Rank Loss:** Pearson correlation is then evaluated between soft-ranks $\tilde{\text{rank}}(\hat{y})$ and the ground-truth integer ranks $\text{rank}(y)$:
 
 ```math
-P_{\hat{y}}(i) = \frac{\exp(\hat{y}_i / \tau)}{\sum_j \exp(\hat{y}_j / \tau)}, \quad \mathcal{L}_{\text{ListNet}} = - \sum_{i=1}^N P_y(i) \log P_{\hat{y}}(i)
+\mathcal{L}_{\text{Soft-Rank}} = - \rho_{\text{Pearson}}\left(\tilde{\text{rank}}(\hat{y}), \text{rank}(y)\right)
 ```
 
-## Outputs
-- Standardized cross-sectional alpha scores ($z$-score or percentile $[0, 1]$) per asset at each timestamp $t$.
-- Rolling out-of-sample Information Coefficient (IC) and Rank IC (Spearman $\rho$).
-- Quantile spread diagnostics (e.g. Quintile 1 vs Quintile 5 spread returns).
+As $\tau \to 0$, soft-ranks converge to exact discrete ranks.
