@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="880" height="380" viewBox="0 0 880 380">
+  <defs>
+    <style type="text/css">
+      .node-box { fill: #f8fafc; stroke: #334155; stroke-width: 1.5; rx: 8; }
+      .gate-box { fill: #fefce8; stroke: #ca8a04; stroke-width: 1.5; rx: 8; }
+      .mod-box { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; rx: 8; }
+      .container { fill: none; stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 4 4; rx: 12; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: bold; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #475569; }
+      .sec-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: bold; fill: #64748b; }
+      .tag { font-family: monospace; font-size: 10px; fill: #64748b; }
+      .arrow { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#475569" />
+    </marker>
+  </defs>
+
+  <!-- 1. LEFT: CONTEXT GATING ARCHITECTURE -->
+  <rect x="20" y="20" width="460" height="340" class="container" />
+  <text x="35" y="45" class="sec-title">FiLM ARCHITECTURE (FEATURE-WISE LINEAR MODULATION)</text>
+
+  <!-- Macro context input Z_t -->
+  <rect x="40" y="70" width="180" height="60" class="gate-box" />
+  <text x="55" y="93" class="title">Macro Context Z_t</text>
+  <text x="55" y="108" class="subtitle">Yield Curve, VIX, Breadth</text>
+  <text x="55" y="122" class="tag">Strictly Point-in-Time [t-W, t]</text>
+
+  <!-- MLP Gate -->
+  <rect x="260" y="70" width="190" height="60" class="gate-box" />
+  <text x="275" y="93" class="title">Context MLP_gate</text>
+  <text x="275" y="108" class="subtitle">Linear ➔ SiLU ➔ Linear</text>
+  <text x="275" y="122" class="tag">Generates (γ, β) ∈ ℝ^K</text>
+
+  <!-- Split parameters -->
+  <rect x="260" y="160" width="90" height="40" class="mod-box" />
+  <text x="275" y="184" class="title">Scale γ(Z)</text>
+
+  <rect x="360" y="160" width="90" height="40" class="mod-box" />
+  <text x="375" y="184" class="title">Shift β(Z)</text>
+
+  <!-- Asset Factor Input X_it -->
+  <rect x="40" y="225" width="180" height="50" class="node-box" />
+  <text x="55" y="248" class="title">Asset Factors X_it</text>
+  <text x="55" y="263" class="subtitle">Normalized Factor Vector</text>
+
+  <!-- Modulation Operators -->
+  <circle cx="280" cy="250" r="18" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+  <text x="274" y="256" font-family="sans-serif" font-size="16" font-weight="bold" fill="#2563eb">⊙</text>
+
+  <circle cx="360" cy="250" r="18" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+  <text x="354" y="256" font-family="sans-serif" font-size="16" font-weight="bold" fill="#2563eb">+</text>
+
+  <!-- Output Modulated X̃_it -->
+  <rect x="40" y="300" width="410" height="45" rx="6" class="mod-box" />
+  <text x="55" y="322" class="title">Modulated Factor Output X̃_it = γ(Z_t) ⊙ X_it + β(Z_t)</text>
+  <text x="55" y="337" class="subtitle">Dynamically scaled and shifted representation passed to DCN Cross layers</text>
+
+  <!-- Connecting Arrows -->
+  <path d="M 220 100 L 260 100" class="arrow" />
+  <path d="M 305 130 L 305 160" class="arrow" />
+  <path d="M 405 130 L 405 160" class="arrow" />
+  <path d="M 220 250 L 262 250" class="arrow" />
+  <path d="M 305 200 L 285 233" class="arrow" />
+  <path d="M 298 250 L 342 250" class="arrow" />
+  <path d="M 405 200 L 372 235" class="arrow" />
+  <path d="M 360 268 L 360 285 L 245 285 L 245 300" class="arrow" />
+
+  <!-- 2. RIGHT: INTUITIVE REGIME SENSITIVITY GRAPH -->
+  <rect x="500" y="20" width="360" height="340" class="container" />
+  <text x="515" y="45" class="sec-title">DYNAMIC FACTOR SENSITIVITY BEHAVIOR</text>
+
+  <!-- Graph axes -->
+  <line x1="530" y1="260" x2="830" y2="260" stroke="#475569" stroke-width="1.5" />
+  <line x1="530" y1="260" x2="530" y2="80" stroke="#475569" stroke-width="1.5" />
+  <text x="800" y="278" class="tag">Macro Stress / VIX ➔</text>
+  <text x="520" y="75" class="tag">Factor Scale γ</text>
+
+  <!-- Baseline reference γ = 1.0 -->
+  <line x1="530" y1="170" x2="830" y2="170" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" />
+  <text x="835" y="174" class="tag">γ = 1.0</text>
+
+  <!-- Zero reference γ = 0.0 -->
+  <line x1="530" y1="220" x2="830" y2="220" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2" />
+  <text x="835" y="224" class="tag">γ = 0.0</text>
+
+  <!-- Curve 1: Momentum Factor in Rising Vol (decays and inverts) -->
+  <path d="M 530 110 Q 640 140 700 200 T 820 250" stroke="#dc2626" stroke-width="2.5" fill="none" />
+  <circle cx="820" cy="250" r="4" fill="#dc2626" />
+  <text x="680" y="245" class="title" fill="#dc2626">Momentum (γ &lt; 0 in panic)</text>
+
+  <!-- Curve 2: Low Volatility / Quality Factor (amplifies in stress) -->
+  <path d="M 530 200 Q 640 180 720 130 T 820 95" stroke="#16a34a" stroke-width="2.5" fill="none" />
+  <circle cx="820" cy="95" r="4" fill="#16a34a" />
+  <text x="660" y="115" class="title" fill="#16a34a">Low-Vol (amplified)</text>
+
+  <!-- Annotation box -->
+  <rect x="525" y="295" width="310" height="50" rx="6" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="535" y="315" class="subtitle" font-weight="bold">• Easing Market: Momentum boosted (γ &gt; 1)</text>
+  <text x="535" y="333" class="subtitle" font-weight="bold">• Crisis / Illiquid: Momentum inverted, Quality boosted</text>
+</svg>

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="940" height="420" viewBox="0 0 940 420">
+  <defs>
+    <style type="text/css">
+      .node-box { fill: #f8fafc; stroke: #334155; stroke-width: 1.5; rx: 8; }
+      .data-box { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.5; rx: 8; }
+      .core-box { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; rx: 8; }
+      .port-box { fill: #fefce8; stroke: #ca8a04; stroke-width: 1.5; rx: 8; }
+      .container { fill: none; stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 4 4; rx: 12; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: bold; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #475569; }
+      .tag { font-family: monospace; font-size: 10px; fill: #64748b; }
+      .sec-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: bold; fill: #64748b; letter-spacing: 0.5px; }
+      .arrow { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#475569" />
+    </marker>
+  </defs>
+
+  <!-- 1. DATA INGESTION CONTAINER -->
+  <rect x="20" y="30" width="220" height="360" class="container" />
+  <text x="35" y="55" class="sec-title">1. DATA LAYER (POINT-IN-TIME)</text>
+
+  <!-- Asset Factor Matrix -->
+  <rect x="40" y="80" width="180" height="70" class="data-box" />
+  <text x="55" y="105" class="title">Asset Factor Matrix</text>
+  <text x="55" y="123" class="subtitle">X_t ∈ ℝ^(N × K)</text>
+  <text x="55" y="138" class="tag">Momentum, Vol, Amihud, P/E</text>
+
+  <!-- Macro & Regime Vector -->
+  <rect x="40" y="180" width="180" height="70" class="data-box" />
+  <text x="55" y="205" class="title">Macro Context Vector</text>
+  <text x="55" y="223" class="subtitle">Z_t ∈ ℝ^M (Causal)</text>
+  <text x="55" y="238" class="tag">Yield Slope, VIX, Breadth</text>
+
+  <!-- Cross-sectional Scaler -->
+  <rect x="40" y="290" width="180" height="60" class="node-box" />
+  <text x="55" y="315" class="title">Cross-Sectional Scaler</text>
+  <text x="55" y="333" class="subtitle">Point-in-Time Z-Score / Rank</text>
+
+  <!-- 2. NEURAL CORE CONTAINER -->
+  <rect x="280" y="30" width="370" height="360" class="container" />
+  <text x="295" y="55" class="sec-title">2. NEURAL FACTOR CORE</text>
+
+  <!-- FiLM Context Gate -->
+  <rect x="300" y="80" width="330" height="65" class="core-box" />
+  <text x="320" y="105" class="title">Module 02: FiLM Context Gating</text>
+  <text x="320" y="123" class="subtitle">γ(Z_t), β(Z_t) = MLP_gate(Z_t)  ➔  X̃_it = γ ⊙ X_it + β</text>
+  <text x="320" y="137" class="tag">Scales &amp; shifts factor sensitivity by regime</text>
+
+  <!-- Dual Stream: Cross Network vs Deep MLP -->
+  <!-- Stream 1: DCN -->
+  <rect x="300" y="175" width="155" height="85" class="core-box" />
+  <text x="312" y="198" class="title">Module 01: DCN Cross</text>
+  <text x="312" y="215" class="subtitle">x_(l+1) = x_0 ⊙ (W x_l)</text>
+  <text x="312" y="230" class="tag">Explicit Bilinear Terms</text>
+  <text x="312" y="245" class="subtitle" font-weight="bold" fill="#16a34a">White-Box Heatmap</text>
+
+  <!-- Stream 2: Deep MLP -->
+  <rect x="475" y="175" width="155" height="85" class="core-box" />
+  <text x="490" y="198" class="title">Deep Residual MLP</text>
+  <text x="490" y="215" class="subtitle">Non-linear Layers + GELU</text>
+  <text x="490" y="230" class="tag">High-order Features</text>
+  <text x="490" y="245" class="subtitle" font-style="italic">Residual Black-Box</text>
+
+  <!-- Module 03: Cross-Sectional Ranking Head -->
+  <rect x="300" y="295" width="330" height="65" class="core-box" />
+  <text x="320" y="320" class="title">Module 03: Cross-Sectional Ranking Head</text>
+  <text x="320" y="337" class="subtitle">Soft-Rank Spearman / Differentiable IC Loss</text>
+  <text x="320" y="350" class="tag">Outputs standardized cross-sectional alpha scores α̂_t</text>
+
+  <!-- 3. PORTFOLIO & EXECUTION CONTAINER -->
+  <rect x="690" y="30" width="230" height="360" class="container" />
+  <text x="705" y="55" class="sec-title">3. PORTFOLIO &amp; EXECUTION</text>
+
+  <!-- Module 04: Portfolio Optimizer -->
+  <rect x="710" y="80" width="190" height="110" class="port-box" />
+  <text x="725" y="105" class="title">Module 04: Portfolio Engine</text>
+  <text x="725" y="123" class="subtitle">Cost-Penalized Markowitz</text>
+  <text x="725" y="142" class="tag">Inputs: α̂_t, Covariance Σ_t, C_t</text>
+  <text x="725" y="158" class="tag">Penalty: - κ ||Δw||_1</text>
+  <text x="725" y="174" class="tag">Neutrality: Σ w_i = 0, B^T w = 0</text>
+
+  <!-- Vectorized Backtest Tearsheet -->
+  <rect x="710" y="230" width="190" height="125" class="port-box" />
+  <text x="725" y="255" class="title">Backtest Tearsheet</text>
+  <text x="725" y="275" class="subtitle">Net-of-Cost Evaluation</text>
+  <text x="725" y="293" class="tag">• Annualized Sharpe Ratio</text>
+  <text x="725" y="309" class="tag">• Information Coefficient (IC)</text>
+  <text x="725" y="325" class="tag">• Max Drawdown &amp; Turnover</text>
+  <text x="725" y="341" class="tag">• Fee Tiers: 5 / 10 / 25 bps</text>
+
+  <!-- CONNECTING ARROWS -->
+  <!-- Scaler to FiLM -->
+  <path d="M 220 320 L 260 320 L 260 112 L 300 112" class="arrow" />
+  <!-- Macro Context to FiLM -->
+  <path d="M 220 215 L 260 215 L 260 112" class="arrow" />
+  <!-- FiLM to Streams -->
+  <path d="M 380 145 L 380 175" class="arrow" />
+  <path d="M 550 145 L 550 175" class="arrow" />
+  <!-- Streams to Ranking Head -->
+  <path d="M 380 260 L 380 295" class="arrow" />
+  <path d="M 550 260 L 550 295" class="arrow" />
+  <!-- Ranking Head to Portfolio Engine -->
+  <path d="M 630 327 L 665 327 L 665 135 L 710 135" class="arrow" />
+  <!-- Portfolio Engine to Backtest -->
+  <path d="M 805 190 L 805 230" class="arrow" />
+</svg>
