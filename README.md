@@ -1,6 +1,6 @@
 # NeuralFactor
 
-Research engine exploring non-linear financial factor interactions and regime-conditional alpha models using PyTorch.
+PyTorch framework exploring non-linear factor interactions and regime conditioning for cross-sectional quantitative strategies.
 
 ![Status](https://img.shields.io/badge/status-design%20%26%20spec-orange)
 ![Python](https://img.shields.io/badge/python->=3.10-blue)
@@ -10,24 +10,28 @@ Research engine exploring non-linear financial factor interactions and regime-co
 
 ## What is NeuralFactor?
 
-Most classical quantitative factor models assume linear and additive relationships:
+Standard quantitative factor models assume linear and additive relationships:
 
 ```math
 r_{i, t+1} = \alpha_i + \sum_{k=1}^K \beta_{i,k} \cdot f_{k,t} + \epsilon_{i, t+1}
 ```
 
-NeuralFactor treats factor modeling as a non-linear surface learning problem where factors interact conditionally depending on macro context:
+NeuralFactor addresses two practical limitations of this assumption:
+1. **Factor Interactions:** High momentum with low volatility performs very differently from high momentum with high volatility.
+2. **Regime Conditioning:** Factor alpha depends on market conditions (e.g. liquidity, volatility, yield curve).
+
+The framework models the non-linear interaction surface conditional on point-in-time macro context:
 
 ```math
 \hat{r}_{i, t+1} = f_\theta(X_{i, t}, Z_t)
 ```
 
-- $X_{i, t}$: Asset-level factor vector (momentum, volatility, liquidity, valuation).
-- $Z_t$: Point-in-time macro and regime context vector (volatility regime, yield curve, liquidity stress).
+- $X_{i, t}$: Standardized factor vector for asset $i$ at timestamp $t$.
+- $Z_t$: Point-in-time macro context vector at timestamp $t$.
 
 ---
 
-## System Architecture Pipeline
+## System Pipeline
 
 ![NeuralFactor System Architecture](docs/assets/system_pipeline.drawio.svg)
 
@@ -35,23 +39,23 @@ NeuralFactor treats factor modeling as a non-linear surface learning problem whe
 
 ## Documentation & Reading Order
 
-- **[High-Level Proposal & Concept Paper](docs/README.md):** The core thesis, motivations, and background.
-- **[Specification Overview & Reading Guide](docs/spec/README.md):** Complete architectural index and recommended reading order across decoupled modules:
-  - [01. Factor Interaction Discovery](docs/spec/01_interaction_discovery.md)
-  - [02. Conditional Factor Intelligence](docs/spec/02_conditional_intelligence.md)
+- **[Research Proposal](docs/README.md):** Problem statement, core thesis, and design choices.
+- **[Technical Specifications](docs/spec/README.md):** Complete architectural specifications across modular components:
+  - [01. Factor Interactions](docs/spec/01_factor_interactions.md)
+  - [02. Regime Conditioning](docs/spec/02_regime_conditioning.md)
   - [03. Cross-Sectional Ranking](docs/spec/03_cross_sectional_ranking.md)
-  - [04. Portfolio Engine](docs/spec/04_portfolio_engine.md)
-  - [05. Quant Traps & Validation](docs/spec/05_quant_traps_and_validation.md)
+  - [04. Portfolio Optimization](docs/spec/04_portfolio_optimization.md)
+  - [05. Validation & Leakage Safeguards](docs/spec/05_validation_and_leakage.md)
   - [06. Architecture & Implementation Roadmap](docs/spec/06_architecture_and_roadmap.md)
 
 ---
 
-## Core Methodology
+## Core Components
 
-1. **Bilinear Interaction Discovery:** Uses explicit cross layers to map factor pairs that produce synergistic alpha out-of-sample.
-2. **Context Modulation (FiLM):** Dynamically scales and shifts factor sensitivities according to point-in-time macro regimes without blowing up parameter counts.
-3. **Cross-Sectional Rank Objectives:** Directly optimizes differentiable rank correlation (Spearman / ListNet) rather than absolute return MSE.
-4. **Friction-Aware Execution:** Enforces turnover penalties, realistic transaction fees (5–15 bps), dollar-neutrality, and position bounds.
+1. **Factor Interactions:** Uses explicit bilinear cross layers (DCN-v2) to compute degree-2 and degree-3 factor combinations without manual feature engineering.
+2. **Regime Conditioning:** Uses Feature-wise Linear Modulation (FiLM) to dynamically scale and shift factor sensitivities based on causal macro variables ($Z_t$).
+3. **Cross-Sectional Ranking:** Optimizes differentiable rank correlation losses (Pearson IC / Soft-Rank Spearman) rather than point MSE regression.
+4. **Portfolio Optimization:** Markowitz quadratic program penalized by transaction costs ($C_t$) and turnover ($\kappa$), with leverage and dollar-neutrality constraints.
 
 ---
 
