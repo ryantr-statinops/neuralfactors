@@ -1,0 +1,22 @@
+# Backtest cost model, portfolio constraints, and reported metrics.
+# See docs/spec/04_portfolio_engine.md and docs/spec/05_quant_traps_and_validation.md.
+rebalance:
+  frequency: weekly
+  calendar: W-FRI
+
+costs:
+  fee_bps_liquid_etf: 8 # spec: 5-10 bps per side
+  fee_bps_equity: 20 # spec: 15-25 bps per side
+  slippage_bps: 2
+
+optimizer:
+  risk_aversion: 1.0
+  turnover_penalty: 0.5 # kappa
+  max_leverage: 1.0
+  dollar_neutral: true
+  max_position: 0.20
+  long_only: false
+
+metrics:
+  annualization: 252
+  report: [sharpe, rank_ic, turnover, max_drawdown, breakeven_cost]
