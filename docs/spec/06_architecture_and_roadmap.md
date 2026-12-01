@@ -71,6 +71,8 @@ neuralfactor/
 
 ## 6-Week Implementation Roadmap
 
+> Detailed task checklists, Go/No-Go milestone gates, and developer contracts live in [docs/plan/milestones/](../plan/milestones/README.md) and [docs/dev/contracts/](../dev/contracts/README.md).
+
 - **Week 1: Data Pipeline & Environment Setup**
   - Initialize reproducible virtual environment using `uv` and `Dockerfile`.
   - Download liquid ETF universe data (SPY, QQQ, IWM, sector ETFs).
