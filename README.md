@@ -49,6 +49,8 @@ The framework models the non-linear interaction surface conditional on point-in-
   - [04. Portfolio Optimization](docs/spec/04_portfolio_optimization.md)
   - [05. Validation & Leakage Safeguards](docs/spec/05_validation_and_leakage.md)
   - [06. Architecture & Implementation Roadmap](docs/spec/06_architecture_and_roadmap.md)
+- **[Developer Guide](docs/dev/README.md):** Package DAG, data/tensor/config contracts, and operational runbooks.
+- **[Execution Plan](docs/plan/README.md):** 6-week roadmap, milestone Go/No-Go gates, ADRs, and experiment templates.
 
 ---
 
