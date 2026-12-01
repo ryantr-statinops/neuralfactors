@@ -18,3 +18,5 @@ Central entry point and reference guide for AI agents operating in the NeuralFac
 ## Global Context Links
 - **[Repository Root AGENTS.md](../AGENTS.md):** Project conventions, tech stack, build commands, and testing instructions.
 - **[Technical Specifications](../docs/spec/README.md):** Modular architectural specifications and math formulations.
+- **[Developer Contracts](../docs/dev/contracts/README.md):** Data schemas, tensor shapes, and YAML configuration mapping.
+- **[Milestone Gates](../docs/plan/milestones/README.md):** Implementation checklists and Go/No-Go acceptance criteria.
