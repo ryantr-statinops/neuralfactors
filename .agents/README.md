@@ -8,8 +8,8 @@ Central entry point and reference guide for AI agents operating in the NeuralFac
 
 - **[Rules Index](rules/README.md):** Mandatory quantitative, statistical, and code hygiene rules.
   - [Quantitative Discipline & Constraints](rules/quant_discipline.md)
-- **[Roles Index](roles/README.md):** Agent personas, responsibilities, and task lifecycle rotation.
-  - [Agent Roles & Task Rotation](roles/agent_roles.md)
+- **[Roles Index](roles/README.md):** Agent personas and task lifecycle rotation:
+  - [Researcher](roles/researcher.md) $\to$ [Implementer](roles/implementer.md) $\to$ [Tester](roles/tester.md) $\to$ [Reviewer](roles/reviewer.md)
 - **[Skills Index](skills/README.md):** Reusable agent skills and tool definitions.
 - **[Workflows Index](workflows/README.md):** Multi-step agent workflow scripts.
 
