@@ -27,15 +27,18 @@ neuralfactor/
 │   └── backtest.yaml           # Fee model, rebalance cadence, limits
 ├── data/                       # Local raw/processed data (gitignored)
 ├── docs/
-│   ├── README.md               # Core proposal & research motivations
-│   └── spec/                   # Modular technical specifications
-│       ├── README.md           # Spec overview, mapping table & reading order
-│       ├── 01_factor_interactions.md
-│       ├── 02_regime_conditioning.md
-│       ├── 03_cross_sectional_ranking.md
-│       ├── 04_portfolio_optimization.md
-│       ├── 05_validation_and_leakage.md
-│       └── 06_architecture_and_roadmap.md
+│   ├── README.md               # Core proposal & documentation map
+│   ├── assets/                 # System & module diagrams (.drawio.svg)
+│   ├── spec/                   # Modular technical specifications
+│   │   ├── README.md           # Spec overview, mapping table & reading order
+│   │   ├── 01_factor_interactions.md
+│   │   ├── 02_regime_conditioning.md
+│   │   ├── 03_cross_sectional_ranking.md
+│   │   ├── 04_portfolio_optimization.md
+│   │   ├── 05_validation_and_leakage.md
+│   │   └── 06_architecture_and_roadmap.md
+│   ├── dev/                    # Architecture DAG, data/tensor contracts, runbooks
+│   └── plan/                   # Roadmap, milestone gates, ADRs, research log
 ├── notebooks/                  # Interactive analysis and backtest tear sheets
 ├── src/neuralfactor/
 │   ├── data/
