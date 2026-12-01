@@ -2,6 +2,12 @@
 
 A PyTorch framework exploring non-linear financial factor interactions and regime-conditional alpha models.
 
+| Documentation Branch | Index | Focus |
+|---|---|---|
+| **Specifications (`spec/`)** | [spec/README.md](spec/README.md) | Mathematical formulations, module I/O, and validation rules |
+| **Developer Guide (`dev/`)** | [dev/README.md](dev/README.md) | Package DAG, data/tensor/config contracts, setup & leakage runbooks |
+| **Execution Plan (`plan/`)** | [plan/README.md](plan/README.md) | 6-week roadmap, milestone Go/No-Go gates, ADRs, and experiment logs |
+
 ---
 
 ## 1. Problem Statement
