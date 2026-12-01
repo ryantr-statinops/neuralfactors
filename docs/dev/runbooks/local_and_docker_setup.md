@@ -16,7 +16,7 @@ uv run ruff check .
 uv run black --check .
 
 # Optional: install git pre-commit hooks
-uv run pre-commit install
+uvx pre-commit install
 ```
 
 ### Cache & Storage Notes

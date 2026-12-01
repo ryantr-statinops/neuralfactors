@@ -18,7 +18,7 @@ uv sync --extra dev
 source .venv/bin/activate
 
 # 3. (Optional) Install pre-commit hooks
-uv run pre-commit install
+uvx pre-commit install
 ```
 
 ### Containerized Setup with Docker
