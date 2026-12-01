@@ -60,3 +60,14 @@ Agents rotate across specialized roles depending on the task type at hand. Each 
 | **Data Splitter / Pipeline** | `implementer` | `tester` $\to$ `reviewer` | Purging & embargo gap tests pass |
 | **Optimization / Backtest** | `implementer` | `tester` $\to$ `reviewer` | Transaction costs & turnover penalization verified |
 | **Bug Fix / Refactoring** | `implementer` | `tester` $\to$ `reviewer` | Regression tests pass without breaking APIs |
+
+---
+
+## Recommended Skills by Role
+
+| Role | Skills (`.agents/skills/`) |
+|---|---|
+| `researcher` | `grill-with-docs`, `docs-sync` |
+| `implementer` | `py-code`, `tdd`, `diagnosing-bugs`, `improve-codebase-architecture`, `commit-workflow` |
+| `tester` | `tdd`, `py-code`, `blast-radius` |
+| `reviewer` | `deslop`, `code-review`, `blast-radius`, `docs-sync`, `commit-workflow` |
