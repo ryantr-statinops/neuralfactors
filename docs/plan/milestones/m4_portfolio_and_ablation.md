@@ -1,0 +1,25 @@
+# Milestone 4: Portfolio Engine & Full OOS Ablations (Weeks 5–6)
+
+**Goal:** Convert cross-sectional alpha scores into net-of-cost portfolios via convex QP and complete comparative ablations (`A0`–`A4`).
+
+---
+
+## Tasks
+
+- [ ] **M4.1 Portfolio Optimizer (`src/neuralfactor/backtest/portfolio.py`):**
+  - Implement turnover- and cost-penalized QP (`risk_aversion: 1.0`, `turnover_penalty: 0.5`, `dollar_neutral: true`, `max_position: 0.20`, `max_leverage: 1.0`).
+- [ ] **M4.2 Performance Metrics (`src/neuralfactor/backtest/metrics.py`):**
+  - Compute net-of-cost `sharpe`, `rank_ic`, `turnover`, `max_drawdown`, and `breakeven_cost`.
+- [ ] **M4.3 Entrypoints (`train.py`, `evaluate.py`, `backtest.py`):**
+  - Wire CLI scripts reading `configs/*.yaml` with deterministic `seed: 42`.
+- [ ] **M4.4 Ablation Study (`A0`–`A4`):**
+  - Run full walk-forward backtests across cost tiers (`0`, `10`, `22` bps).
+  - Execute Interpretability Pruning Gate (`A3` vs `A4`).
+
+---
+
+## Go/No-Go Gate (M4)
+
+1. QP solver strictly satisfies dollar neutrality ($|\sum w_i| \le 10^{-6}$) and position limits on every rebalance date.
+2. Full ablation table (`A0`–`A4`) recorded in `docs/plan/research_log/` with net-of-cost metrics and breakeven cost.
+3. Decision documented on whether residual MLP (`A4`) is retained or pruned (`A3`).
