@@ -1,5 +1,5 @@
 # Backtest cost model, portfolio constraints, and reported metrics.
-# See docs/spec/04_portfolio_engine.md and docs/spec/05_quant_traps_and_validation.md.
+# See docs/spec/04_portfolio_optimization.md and docs/spec/05_validation_and_leakage.md.
 rebalance:
   frequency: weekly
   calendar: W-FRI

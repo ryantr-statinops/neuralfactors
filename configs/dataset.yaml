@@ -1,5 +1,5 @@
 # Universe and time-split definitions.
-# See docs/spec/05_quant_traps_and_validation.md for the point-in-time rules.
+# See docs/spec/05_validation_and_leakage.md for the point-in-time rules.
 universe:
   name: liquid_etfs
   tickers: [SPY, QQQ, IWM, XLF, XLE, XLK, TLT, GLD, EEM]

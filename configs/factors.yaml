@@ -1,5 +1,5 @@
 # Factor definitions.
-# See docs/spec/01_interaction_discovery.md and docs/spec/02_conditional_intelligence.md.
+# See docs/spec/01_factor_interactions.md and docs/spec/02_regime_conditioning.md.
 asset_factors:
   momentum_12_1:
     lookback_days: 252
