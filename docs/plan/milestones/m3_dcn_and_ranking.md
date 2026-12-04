@@ -14,6 +14,9 @@
   - Implement pairwise sigmoid soft-ranking loss with `temperature: 0.1` and asset masking.
 - [ ] **M3.4 Interaction Discovery & Ranking (`src/neuralfactor/engine/discovery.py`, `ranking.py`):**
   - Extract $\frac{1}{N} \sum_i |\frac{\partial^2 \hat{r}_i}{\partial f_a \partial f_b}|$ and export interaction matrix / heatmap data.
+- [ ] **M3.5 Interaction & OOS IC Visualization (`src/neuralfactor/viz/interactions.py`):**
+  - Plot 2nd-order DCN interaction heatmaps (overall & per-regime), rolling/cumulative OOS Rank IC, and quantile spread charts.
+  - Log `A2` vs `A3` fold diagnostics and figures to MLflow.
 
 ---
 
