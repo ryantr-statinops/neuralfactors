@@ -2,8 +2,9 @@
 
 - **Date:** `YYYY-MM-DD`
 - **Git SHA:** `<commit-hash>`
+- **MLflow Run ID / Experiment:** `<run-id>` (`neuralfactor-mvp`)
 - **Milestone / Variant:** e.g., `M4 / A3 (dcn_film)`
-- **Configs:** `configs/dataset.yaml`, `configs/factors.yaml`, `configs/model.yaml`, `configs/backtest.yaml` (list any overrides)
+- **Configs:** `configs/dataset.yaml`, `configs/factors.yaml`, `configs/model.yaml`, `configs/backtest.yaml`, `configs/tracking.yaml` (list any overrides)
 
 ---
 
