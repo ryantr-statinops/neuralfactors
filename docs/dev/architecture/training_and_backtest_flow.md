@@ -12,6 +12,10 @@ flowchart LR
     F --> G["evaluate.py: OOS IC, Interaction Matrices"]
     G --> H["portfolio.py: Cost-Penalized QP"]
     H --> I["backtest.py: Net Sharpe, Turnover, Breakeven Cost"]
+    D -.-> V["viz/*.py + tracking/mlflow_logger.py"]
+    F -.-> V
+    G -.-> V
+    I -.-> V
 ```
 
 ---
