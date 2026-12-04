@@ -23,3 +23,17 @@ services:
     ports:
       - "8888:8888"
     command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+
+  mlflow:
+    build: .
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    ports:
+      - "5000:5000"
+    command: >
+      sh -c "uv pip install --system --no-cache '.[tracking]' &&
+      mkdir -p experiments &&
+      mlflow ui --backend-store-uri sqlite:///experiments/mlflow.db
+      --default-artifact-root ./experiments/mlartifacts
+      --host 0.0.0.0 --port 5000"
