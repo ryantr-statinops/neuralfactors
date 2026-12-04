@@ -16,6 +16,9 @@
   - Implement causal `realized_vol_regime`, `yield_curve_slope`, and `liquidity_stress` strictly over `[t-W, t]`.
 - [ ] **M2.5 FiLM Layer (`src/neuralfactor/models/film.py`):**
   - Implement `FiLMGenerator` (`[B, M] -> gamma [B, K], beta [B, K]`) initialized near identity ($\gamma \approx 1, \beta \approx 0$).
+- [ ] **M2.6 Training & FiLM Visualization (`src/neuralfactor/viz/training.py`):**
+  - Plot train/val loss & Rank IC curves, macro context $Z_t$ series, and FiLM $\gamma(Z_t), \beta(Z_t)$ distributions by regime.
+  - Log `A0`/`A1` parent runs and nested fold child runs via `MLflowLogger`.
 
 ---
 
