@@ -19,6 +19,9 @@
 - [ ] **M1.4 Leakage & Unit Tests (`tests/`):**
   - Future-price perturbation invariance test for all 6 asset factors.
   - Purge/embargo gap assertion across all generated folds.
+- [ ] **M1.5 Tracking & Stage 1 Visualization (`src/neuralfactor/tracking/`, `viz/data.py`):**
+  - Implement `ExperimentLogger` + `NullLogger` fallback (`configs/tracking.yaml`).
+  - Plot purged walk-forward fold timeline, factor NaN/z-score distributions, and correlation heatmap.
 
 ---
 

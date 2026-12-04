@@ -63,3 +63,18 @@ Reference mapping for all YAML files in `configs/`. Code must consume these keys
 | `costs.fee_bps_liquid_etf` / `equity` / `slippage_bps` | `8` / `20` / `2` | `backtest/portfolio.py` | One-way friction bps |
 | `optimizer.*` | `risk_aversion: 1.0`, `turnover_penalty: 0.5`, `max_leverage: 1.0`, `dollar_neutral: true`, `max_position: 0.20`, `long_only: false` | `backtest/portfolio.py` | QP objective & box/neutrality constraints |
 | `metrics.annualization` / `report` | `252` / `[sharpe, rank_ic, turnover, max_drawdown, breakeven_cost]` | `backtest/metrics.py` | Mandatory net-of-cost metrics |
+
+---
+
+## 5. `configs/tracking.yaml`
+
+| Key Path | Type / Default | Consumed By | Notes |
+|---|---|---|---|
+| `tracking.enabled` | `bool` (`true`) | `tracking/mlflow_logger.py` | Falls back to `NullLogger` when `false` |
+| `tracking.backend` | `str` (`mlflow`) | `tracking/mlflow_logger.py` | Local MLflow tracking backend |
+| `tracking.tracking_uri` | `str` (`sqlite:///experiments/mlflow.db`) | `tracking/mlflow_logger.py` | Gitignored local SQLite store |
+| `tracking.artifact_location` | `str` (`experiments/mlartifacts`) | `tracking/mlflow_logger.py` | Gitignored artifact directory |
+| `tracking.experiment_name` | `str` (`neuralfactor-mvp`) | `tracking/mlflow_logger.py` | Default MLflow experiment name |
+| `tracking.log_system_metrics` | `bool` (`false`) | `tracking/mlflow_logger.py` | Disable noisy CPU/RAM polling by default |
+| `viz.save_figures` / `dpi` / `format` | `true` / `150` / `png` | `viz/` | Figure export settings |
+| `viz.output_dir` | `str` (`experiments/figures`) | `viz/` | Local figure export path |
