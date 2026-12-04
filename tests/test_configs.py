@@ -7,6 +7,7 @@ REQUIRED_KEYS = {
     "factors.yaml": {"asset_factors", "context_factors", "normalization"},
     "model.yaml": {"model", "loss", "training"},
     "backtest.yaml": {"rebalance", "costs", "optimizer", "metrics"},
+    "tracking.yaml": {"tracking", "viz"},
 }
 
 
@@ -31,3 +32,10 @@ def test_portfolio_constraints_are_declared(load_config):
     optimizer = load_config("backtest.yaml")["optimizer"]
     assert optimizer["dollar_neutral"] is True
     assert optimizer["max_leverage"] > 0
+
+
+def test_tracking_config_defaults(load_config):
+    cfg = load_config("tracking.yaml")
+    assert cfg["tracking"]["tracking_uri"]
+    assert cfg["tracking"]["experiment_name"]
+    assert cfg["viz"]["dpi"] > 0
