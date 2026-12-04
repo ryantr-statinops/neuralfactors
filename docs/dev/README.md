@@ -10,7 +10,7 @@ Engineering documentation, technical contracts, and operational runbooks for imp
 |---|---|---|
 | **Architecture** | [architecture/](architecture/README.md) | Package dependency DAG and end-to-end execution flow |
 | **Contracts** | [contracts/](contracts/README.md) | Data schemas, tensor shape/device conventions, and YAML config mapping |
-| **Runbooks** | [runbooks/](runbooks/README.md) | Environment setup (`uv` / Docker), leakage testing, and numerical debugging |
+| **Runbooks** | [runbooks/](runbooks/README.md) | Environment setup (`uv` / Docker), leakage testing, numerical debugging, and MLflow/viz |
 
 ---
 
