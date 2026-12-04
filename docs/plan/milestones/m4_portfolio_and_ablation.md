@@ -15,6 +15,9 @@
 - [ ] **M4.4 Ablation Study (`A0`–`A4`):**
   - Run full walk-forward backtests across cost tiers (`0`, `10`, `22` bps).
   - Execute Interpretability Pruning Gate (`A3` vs `A4`).
+- [ ] **M4.5 Backtest Tearsheet & MLflow Ablation (`src/neuralfactor/viz/backtest.py`):**
+  - Plot net-of-cost equity curves, underwater drawdowns, cost-sensitivity / breakeven curves, and portfolio weight/turnover heatmaps.
+  - Log full `A0`–`A4` comparison metrics and tearsheet figures to MLflow parent runs.
 
 ---
 
