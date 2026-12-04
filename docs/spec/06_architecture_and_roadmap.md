@@ -24,7 +24,8 @@ neuralfactor/
 │   ├── dataset.yaml            # Universe definitions, dates, splits
 │   ├── factors.yaml            # Factor formula list and lookbacks
 │   ├── model.yaml              # Hyperparameters (DCN depth, FiLM hidden dim)
-│   └── backtest.yaml           # Fee model, rebalance cadence, limits
+│   ├── backtest.yaml           # Fee model, rebalance cadence, limits
+│   └── tracking.yaml           # MLflow tracking URI and viz export defaults
 ├── data/                       # Local raw/processed data (gitignored)
 ├── docs/
 │   ├── README.md               # Core proposal & documentation map
@@ -57,12 +58,19 @@ neuralfactor/
 │   ├── engine/
 │   │   ├── discovery.py        # Second-order interaction matrix extraction
 │   │   └── ranking.py          # Cross-sectional inference & scoring
-│   └── backtest/
-│       ├── portfolio.py        # Turnover-penalized convex optimizer
-│       └── metrics.py          # Sharpe, IC, Rank IC, Drawdown, Turnover
+│   ├── backtest/
+│   │   ├── portfolio.py        # Turnover-penalized convex optimizer
+│   │   └── metrics.py          # Sharpe, IC, Rank IC, Drawdown, Turnover
+│   ├── tracking/
+│   │   └── mlflow_logger.py    # Optional MLflow logger with NullLogger fallback
+│   └── viz/
+│       ├── data.py             # Purged split timeline and factor diagnostics
+│       ├── training.py         # Learning curves, macro Z_t, FiLM diagnostics
+│       ├── interactions.py     # 2nd-order DCN heatmaps and OOS IC charts
+│       └── backtest.py         # Net-of-cost equity, breakeven, and weights
 ├── tests/                      # Automated unit tests and leakage guards
 ├── Dockerfile                  # Containerized research & training environment
-├── docker-compose.yml          # Container orchestration (dev, test, jupyter)
+├── docker-compose.yml          # Container orchestration (dev, test, jupyter, mlflow)
 ├── pyproject.toml              # PEP 621 build configuration and tool options
 ├── uv.lock                     # Deterministic dependency lockfile
 ├── train.py                    # Model training entrypoint
