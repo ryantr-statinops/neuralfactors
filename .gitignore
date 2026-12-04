@@ -50,6 +50,8 @@ data/context/
 *.bin
 experiments/
 checkpoints/
+mlruns/
+mlartifacts/
 
 # Testing & quality
 .pytest_cache/

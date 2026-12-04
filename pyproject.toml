@@ -34,6 +34,9 @@ dev = [
     "matplotlib>=3.7.0",
     "jupyter>=1.0.0",
 ]
+tracking = [
+    "mlflow>=2.16.0",
+]
 
 [tool.setuptools.dynamic]
 version = { attr = "neuralfactor.__version__" }
