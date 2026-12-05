@@ -41,48 +41,56 @@ neuralfactor/
 │   ├── dev/                    # Architecture DAG, data/tensor contracts, runbooks
 │   └── plan/                   # Roadmap, milestone gates, ADRs, research log
 ├── notebooks/                  # Interactive analysis and backtest tear sheets
-├── src/neuralfactor/
-│   ├── core/
-│   │   ├── engine.py           # AlphaEngine SDK (from_pretrained, predict)
-│   │   └── serialization.py    # Versioned artifact & normalizer bundle I/O
-│   ├── alpha/
-│   │   ├── ranking.py          # Cross-sectional rank & percentile conversion
-│   │   ├── confidence.py       # Calibrated prediction confidence estimator
-│   │   └── signals.py          # Score-to-signal rules (LONG/SHORT/NEUTRAL)
-│   ├── data/
-│   │   ├── schema.py           # Canonical market/factor DataFrame schema
-│   │   ├── adapters/           # Data-agnostic input adapters (DataFrame, etc.)
-│   │   ├── loader.py           # Ingestion from data providers
-│   │   ├── splitter.py         # Purged & embargoed time-series split
-│   │   └── dataset.py          # PyTorch cross-sectional dataset & dataloader
-│   ├── factors/
-│   │   ├── technical.py        # Momentum, volatility, reversal
-│   │   ├── liquidity.py        # Amihud illiquidity, turnover ratio
-│   │   ├── normalizer.py       # Cross-sectional z-score & sigma clipping
-│   │   └── context.py          # Point-in-time macro and regime variables
-│   ├── models/
-│   │   ├── baselines.py        # OLS/Ridge & MLP baseline models (A0, A1)
-│   │   ├── dcn.py              # Explicit bilinear cross network layers
-│   │   ├── film.py             # Feature-wise linear modulation
-│   │   ├── net.py              # Composite NeuralFactor model architecture
-│   │   └── losses.py           # Pearson correlation & soft-rank Spearman losses
-│   ├── engine/
-│   │   ├── discovery.py        # Second-order interaction matrix extraction
-│   │   ├── trainer.py          # Purged walk-forward training runner
-│   │   └── evaluator.py        # OOS IC & ablation evaluation runner
-│   ├── backtest/
-│   │   ├── portfolio.py        # Turnover-penalized convex optimizer
-│   │   └── metrics.py          # Sharpe, IC, Rank IC, Drawdown, Turnover
-│   ├── tracking/
-│   │   └── mlflow_logger.py    # Optional MLflow logger with NullLogger fallback
-│   ├── viz/
-│   │   ├── data.py             # Purged split timeline and factor diagnostics
-│   │   ├── training.py         # Learning curves, macro Z_t, FiLM diagnostics
-│   │   ├── interactions.py     # 2nd-order DCN heatmaps and OOS IC charts
-│   │   └── backtest.py         # Net-of-cost equity, breakeven, and weights
-│   ├── api/                    # Optional FastAPI serving layer (Stage 5)
-│   └── cli.py                  # Unified neuralfactor CLI entrypoint
-├── tests/                      # Automated unit tests and leakage guards
+├── src/
+│   ├── poc/                          # Layer 1: Proof of Concept & Research Core
+│   │   ├── data/
+│   │   │   ├── schema.py             # Canonical market/factor DataFrame schema
+│   │   │   ├── adapters/             # Data-agnostic input adapters (DataFrame, etc.)
+│   │   │   ├── loader.py             # Ingestion from data providers
+│   │   │   ├── splitter.py           # Purged & embargoed time-series split
+│   │   │   └── dataset.py            # PyTorch cross-sectional dataset & dataloader
+│   │   ├── factors/
+│   │   │   ├── technical.py          # Momentum, volatility, reversal
+│   │   │   ├── liquidity.py          # Amihud illiquidity, turnover ratio
+│   │   │   ├── normalizer.py         # Cross-sectional z-score & sigma clipping
+│   │   │   └── context.py            # Point-in-time macro and regime variables
+│   │   ├── models/
+│   │   │   ├── baselines.py          # OLS/Ridge & MLP baseline models (A0, A1)
+│   │   │   ├── dcn.py                # Explicit bilinear cross network layers
+│   │   │   ├── film.py               # Feature-wise linear modulation
+│   │   │   ├── net.py                # Composite NeuralFactor model architecture
+│   │   │   └── losses.py             # Pearson correlation & soft-rank Spearman losses
+│   │   ├── evaluation/
+│   │   │   ├── discovery.py          # Second-order interaction matrix extraction
+│   │   │   ├── trainer.py            # Purged walk-forward training runner
+│   │   │   └── evaluator.py          # OOS IC & ablation evaluation runner
+│   │   ├── backtest/
+│   │   │   ├── portfolio.py          # Turnover-penalized convex optimizer
+│   │   │   └── metrics.py            # Sharpe, IC, Rank IC, Drawdown, Turnover
+│   │   ├── artifacts/
+│   │   │   └── serialization.py      # Versioned artifact & normalizer bundle I/O
+│   │   ├── tracking/
+│   │   │   └── mlflow_logger.py      # Optional MLflow logger with NullLogger fallback
+│   │   └── viz/
+│   │       ├── data.py               # Purged split timeline and factor diagnostics
+│   │       ├── training.py           # Learning curves, macro Z_t, FiLM diagnostics
+│   │       ├── interactions.py       # 2nd-order DCN heatmaps and OOS IC charts
+│   │       └── backtest.py           # Net-of-cost equity, breakeven, and weights
+│   └── application/                  # Layer 2: Applications built on top of poc
+│       ├── sdk/
+│       │   ├── engine.py             # AlphaEngine SDK (from_pretrained, predict)
+│       │   ├── ranking.py            # Cross-sectional rank & percentile conversion
+│       │   ├── confidence.py         # Calibrated prediction confidence estimator
+│       │   └── signals.py            # Score-to-signal rules (LONG/SHORT/NEUTRAL)
+│       ├── cli/
+│       │   └── main.py               # Unified neuralfactor CLI entrypoint
+│       └── api/                      # Optional FastAPI serving layer
+├── tests/                            # Structured test suite (unit, invariants, poc, integration, application)
+│   ├── unit/                         # Fast unit tests for poc/{data,factors,models}
+│   ├── invariants/                   # Quant invariants (purged CV, portfolio constraints, no-lookahead)
+│   ├── poc/                          # E2E research, discovery, backtest, tracking, viz tests
+│   ├── integration/                  # Configs, architecture boundaries, artifact roundtrip
+│   └── application/                  # Tests for application/{sdk,cli,api}
 ├── Dockerfile                  # Containerized research & training environment
 ├── docker-compose.yml          # Container orchestration (dev, test, jupyter, mlflow)
 ├── pyproject.toml              # PEP 621 build configuration and tool options
