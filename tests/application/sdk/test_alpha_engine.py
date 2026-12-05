@@ -4,8 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from application.sdk.confidence import ConfidenceEstimator
-from application.sdk.engine import AlphaEngine
+from application.sdk import AlphaEngine, ConfidenceEstimator
 from poc.artifacts.serialization import save_artifact_bundle
 from poc.models.net import NeuralFactorNet
 
