@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from neuralfactor.data.schema import (
+from poc.data.schema import (
     PANEL_INDEX_NAMES,
     RAW_MARKET_COLUMNS,
     validate_market_panel,

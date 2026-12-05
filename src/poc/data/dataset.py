@@ -9,7 +9,7 @@ import pandas as pd
 import torch
 from torch.utils.data import Dataset
 
-from neuralfactor.data.schema import validate_context_frame, validate_factor_panel
+from poc.data.schema import validate_context_frame, validate_factor_panel
 
 
 class CrossSectionalDataset(Dataset):
