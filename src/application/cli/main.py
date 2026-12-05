@@ -11,18 +11,18 @@ from typing import Any
 import pandas as pd
 import yaml
 
-from neuralfactor.alpha.confidence import ConfidenceEstimator
-from neuralfactor.core.engine import AlphaEngine
-from neuralfactor.core.serialization import save_artifact_bundle
-from neuralfactor.data.dataset import CrossSectionalDataset
-from neuralfactor.data.loader import compute_forward_returns, load_market_panel
-from neuralfactor.data.splitter import PurgedGroupTimeSeriesSplit
-from neuralfactor.engine.evaluator import predict_dataset, run_walk_forward_ablation
-from neuralfactor.engine.trainer import build_variant_model, train_model
-from neuralfactor.factors.context import compute_context_features
-from neuralfactor.factors.liquidity import compute_liquidity_factors
-from neuralfactor.factors.normalizer import cross_sectional_zscore
-from neuralfactor.factors.technical import compute_technical_factors
+from application.sdk.confidence import ConfidenceEstimator
+from application.sdk.engine import AlphaEngine
+from poc.artifacts.serialization import save_artifact_bundle
+from poc.data.dataset import CrossSectionalDataset
+from poc.data.loader import compute_forward_returns, load_market_panel
+from poc.data.splitter import PurgedGroupTimeSeriesSplit
+from poc.evaluation.evaluator import predict_dataset, run_walk_forward_ablation
+from poc.evaluation.trainer import build_variant_model, train_model
+from poc.factors.context import compute_context_features
+from poc.factors.liquidity import compute_liquidity_factors
+from poc.factors.normalizer import cross_sectional_zscore
+from poc.factors.technical import compute_technical_factors
 
 
 def _load_yaml(path: str | Path) -> dict[str, Any]:
