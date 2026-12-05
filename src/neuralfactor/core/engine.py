@@ -137,13 +137,12 @@ class AlphaEngine:
         ctx_df = context
         if ctx_df is None and self.bundle.context_columns and data is not None:
             ctx_df = compute_context_features(data)
-
-        if ctx_df is not None:
             valid_ctx_dates = ctx_df.dropna().index
             ctx_df = ctx_df.loc[valid_ctx_dates]
-            factor_df = factor_df.loc[
-                factor_df.index.get_level_values("date").isin(valid_ctx_dates)
-            ]
+            if isinstance(factor_df.index, pd.MultiIndex) and "date" in factor_df.index.names:
+                factor_df = factor_df.loc[
+                    factor_df.index.get_level_values("date").isin(valid_ctx_dates)
+                ]
 
         adapted = self.adapter.adapt(
             factors=factor_df,
