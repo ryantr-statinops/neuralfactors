@@ -13,8 +13,14 @@ flowchart TD
     DATA --> ENGINE["neuralfactor.engine"]
     FACTORS --> MODELS
     MODELS --> ENGINE
+    MODELS --> ALPHA["neuralfactor.alpha"]
+    DATA --> CORE["neuralfactor.core"]
+    FACTORS --> CORE
+    MODELS --> CORE
+    ALPHA --> CORE
     ENGINE --> BACKTEST
 
+    CORE --> CLI["cli.py / api/"]
     SCRIPTS["train.py / evaluate.py / backtest.py"] --> DATA
     SCRIPTS --> FACTORS
     SCRIPTS --> MODELS
@@ -32,13 +38,16 @@ flowchart TD
 
 | Package | Allowed Imports (Internal) | Forbidden Imports | Responsibility |
 |---|---|---|---|
-| `neuralfactor.data` | None | `factors`, `models`, `engine`, `backtest`, `tracking`, `viz` | Ingestion (`loader.py`), purged/embargoed CV (`splitter.py`), PyTorch dataset (`dataset.py`) |
-| `neuralfactor.factors` | `data` (utilities/types only) | `models`, `engine`, `backtest`, `tracking`, `viz` | Causal asset features (`technical.py`, `liquidity.py`) and macro context (`context.py`) |
-| `neuralfactor.models` | None (pure `torch.nn`) | `data`, `factors`, `engine`, `backtest`, `tracking`, `viz` | `dcn.py`, `film.py`, `net.py`, `losses.py` |
-| `neuralfactor.engine` | `data`, `models` | `backtest`, `tracking`, `viz` | Cross-sectional inference (`ranking.py`) and 2nd-order attribution (`discovery.py`) |
-| `neuralfactor.backtest` | `engine` (types/outputs) | `models` (training internals), `tracking`, `viz` | Cost-penalized QP (`portfolio.py`) and net-of-cost reporting (`metrics.py`) |
-| `neuralfactor.tracking` | None | `data`, `factors`, `models`, `engine`, `backtest` | `MLflowLogger` and `NullLogger` fallback (`mlflow_logger.py`) |
-| `neuralfactor.viz` | None (pure `matplotlib`) | `data`, `factors`, `models`, `engine`, `backtest` | Stage figures (`data.py`, `training.py`, `interactions.py`, `backtest.py`) |
+| `neuralfactor.data` | None | `factors`, `models`, `alpha`, `core`, `engine`, `backtest`, `tracking`, `viz` | Schema (`schema.py`), adapters (`adapters/`), ingestion (`loader.py`), purged CV (`splitter.py`), PyTorch dataset (`dataset.py`) |
+| `neuralfactor.factors` | `data` (utilities/types only) | `models`, `alpha`, `core`, `engine`, `backtest`, `tracking`, `viz` | Causal asset features (`technical.py`, `liquidity.py`), normalizer, and macro context (`context.py`) |
+| `neuralfactor.models` | None (pure `torch.nn`) | `data`, `factors`, `alpha`, `core`, `engine`, `backtest`, `tracking`, `viz` | `dcn.py`, `film.py`, `net.py`, `losses.py`, `baselines.py` |
+| `neuralfactor.alpha` | `models` (types/outputs) | `data`, `factors`, `core`, `engine`, `backtest`, `tracking`, `viz` | Cross-sectional ranking (`ranking.py`), OOS calibration (`confidence.py`), signal rules (`signals.py`) |
+| `neuralfactor.core` | `data`, `factors`, `models`, `alpha` | `backtest`, `tracking`, `viz`, `api` | `AlphaEngine` SDK (`engine.py`) and artifact serialization (`serialization.py`) |
+| `neuralfactor.engine` | `data`, `models`, `core` | `backtest`, `tracking`, `viz` | Research runners (`trainer.py`, `evaluator.py`) and 2nd-order attribution (`discovery.py`) |
+| `neuralfactor.backtest` | `engine`, `alpha` | `models` (training internals), `tracking`, `viz` | Cost-penalized QP (`portfolio.py`) and net-of-cost reporting (`metrics.py`) |
+| `neuralfactor.tracking` | None | `data`, `factors`, `models`, `alpha`, `core`, `engine`, `backtest` | `MLflowLogger` and `NullLogger` fallback (`mlflow_logger.py`) |
+| `neuralfactor.viz` | None (pure `matplotlib`) | `data`, `factors`, `models`, `alpha`, `core`, `engine`, `backtest` | Stage figures (`data.py`, `training.py`, `interactions.py`, `backtest.py`) |
+| `neuralfactor.api` | `core`, `alpha` | `backtest`, `tracking`, `viz` | Optional FastAPI serving layer (`POST /v1/alpha/predict`) |
 
 ---
 
