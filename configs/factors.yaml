@@ -1,20 +1,65 @@
-# Factor definitions.
-# See docs/spec/01_factor_interactions.md and docs/spec/02_regime_conditioning.md.
+# Factor definitions (21 causal OHLCV & cross-asset factors + 5 causal context factors).
+# See docs/dev/contracts/factor_catalog.md for formulas and academic/quant citations.
 asset_factors:
+  # Momentum & Trend (Jegadeesh & Titman 1993; Gu, Kelly & Xiu 2020; George & Hwang 2004; Qlib Alpha158)
   momentum_12_1:
     lookback_days: 252
     skip_days: 21
   momentum_3m:
     lookback_days: 63
+  momentum_1m:
+    lookback_days: 21
+  reversal_5:
+    lookback_days: 5
+  dist_high_252:
+    window_days: 252
+  ma_ratio_21:
+    window_days: 21
+
+  # Candlestick Microstructure (Qlib Alpha158; Kakushadze 2016)
+  intraday_ret:
+    window_days: 1
+  klen:
+    window_days: 1
+  close_pos:
+    window_days: 1
+
+  # Volatility & Tail Risk (Gu-Kelly-Xiu 2020; Garman & Klass 1980; Sortino 1991; Amaya et al. 2015)
   realized_vol_21:
     window_days: 21
     annualization: 252
-  reversal_5:
-    lookback_days: 5
+  garman_klass_vol_21:
+    window_days: 21
+    annualization: 252
+  downside_vol_21:
+    window_days: 21
+    annualization: 252
+  skew_21:
+    window_days: 21
+  max_drawdown_63:
+    window_days: 63
+
+  # Liquidity & Price-Volume (Amihud 2002; Kakushadze 2016; Chordia et al. 2001)
   amihud_21:
     window_days: 21
   turnover_21:
     window_days: 21
+  pv_corr_21:
+    window_days: 21
+  volume_vol_21:
+    window_days: 21
+
+  # Cross-Asset Risk Sensitivities (Fama & French 1992; Ang et al. 2006)
+  beta_spy_63:
+    window_days: 63
+    market_ticker: SPY
+  idio_vol_63:
+    window_days: 63
+    market_ticker: SPY
+    annualization: 252
+  corr_tlt_63:
+    window_days: 63
+    bond_ticker: TLT
 
 # Z_t: strictly causal context, computed over the closed window [t-W, t].
 context_factors:
@@ -25,6 +70,11 @@ context_factors:
     source: treasury
   liquidity_stress:
     proxy: amihud_cross_sectional_mean
+  cross_sectional_dispersion:
+    zscore_window_days: 252
+  equity_bond_corr:
+    corr_window_days: 63
+    zscore_window_days: 252
 
 normalization:
   method: cross_sectional_zscore
