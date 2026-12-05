@@ -3,11 +3,11 @@
 model:
   dcn:
     num_cross_layers: 2
-    cross_rank: null # null = full-rank cross layers
+    cross_rank: 6 # low-rank factorization for K=21 factors on N=9 ETFs
   film:
     context_hidden_dims: [32, 32]
   mlp:
-    hidden_dims: [128, 64]
+    hidden_dims: [64, 32]
     dropout: 0.2
   head: rank_ic
   activation: gelu
@@ -18,9 +18,9 @@ loss:
 
 training:
   epochs: 100
-  batch_size: 1 # one cross-section per optimization step
+  batch_size: 8 # 8 cross-sections per step for smoother ranking gradients
   learning_rate: 1.0e-3
-  weight_decay: 1.0e-4
+  weight_decay: 5.0e-4
   early_stopping_patience: 10
   seed: 42
   device: auto
