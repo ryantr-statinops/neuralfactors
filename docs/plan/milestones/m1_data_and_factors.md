@@ -6,20 +6,20 @@
 
 ## Tasks
 
-- [ ] **M1.1 Data Loader (`src/neuralfactor/data/loader.py`):**
+- [x] **M1.1 Data Loader (`src/poc/data/loader.py`):**
   - Load OHLCV for `universe.tickers` (`SPY, QQQ, IWM, XLF, XLE, XLK, TLT, GLD, EEM`).
   - Enforce `MultiIndex ["date", "ticker"]` contract ([data_schema.md](../../dev/contracts/data_schema.md)).
   - Compute forward log-returns for `horizon_days: 5`.
-- [ ] **M1.2 Purged Splitter (`src/neuralfactor/data/splitter.py`):**
+- [x] **M1.2 Purged Splitter (`src/poc/data/splitter.py`):**
   - Implement `PurgedGroupTimeSeriesSplit` with `train_days: 756`, `test_days: 126`, `purge_days >= 5`, `embargo_days: 10`.
   - Raise `ValueError` if `purge_days < horizon_days`.
-- [ ] **M1.3 Asset Factors (`src/neuralfactor/factors/technical.py`, `liquidity.py`):**
+- [x] **M1.3 Asset Factors (`src/poc/factors/technical.py`, `liquidity.py`):**
   - Implement `momentum_12_1`, `momentum_3m`, `realized_vol_21`, `reversal_5`, `amihud_21`, `turnover_21`.
   - Apply cross-sectional z-score per timestamp $t$ and `clip_sigma: 3.0`.
-- [ ] **M1.4 Leakage & Unit Tests (`tests/`):**
+- [x] **M1.4 Leakage & Unit Tests (`tests/`):**
   - Future-price perturbation invariance test for all 6 asset factors.
   - Purge/embargo gap assertion across all generated folds.
-- [ ] **M1.5 Tracking & Stage 1 Visualization (`src/neuralfactor/tracking/`, `viz/data.py`):**
+- [x] **M1.5 Tracking & Stage 1 Visualization (`src/poc/tracking/`, `viz/data.py`):**
   - Implement `ExperimentLogger` + `NullLogger` fallback (`configs/tracking.yaml`).
   - Plot purged walk-forward fold timeline, factor NaN/z-score distributions, and correlation heatmap.
 
