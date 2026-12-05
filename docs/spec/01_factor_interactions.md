@@ -54,3 +54,11 @@ In linear models, $\frac{\partial^2 \hat{r}}{\partial f_a \partial f_b} = 0$. In
 ## Architectural Diagram
 
 ![Bilinear Cross Layer & Interaction Heatmap](../assets/factor_interaction.drawio.svg)
+
+---
+
+## References
+
+1. **Wang, R., Shivanna, R., Cheng, D., Jain, S., Lin, D., Hong, L., & Chi, E. (2021).** *DCN V2: Improved Deep & Cross Network and Practical Lessons for Web-scale Learning to Rank Systems.* Proceedings of the Web Conference (WWW '21).
+2. **Gu, S., Kelly, B., & Xiu, D. (2020).** *Empirical Asset Pricing via Machine Learning.* The Review of Financial Studies, 33(5), 2223–2273.
+3. **Fama, E. F., & French, K. R. (1992, 2015).** *The Cross-Section of Expected Stock Returns* / *A Five-Factor Asset Pricing Model.* Journal of Finance / Journal of Financial Economics.

@@ -53,3 +53,11 @@ To optimize non-linear ranking directly, the discontinuous sorting operator is r
 ```
 
 As $\tau \to 0$, soft-ranks converge to exact discrete ranks.
+
+---
+
+## References
+
+1. **Grinold, R. C., & Kahn, R. N. (1999).** *Active Portfolio Management: A Quantitative Approach for Producing Superior Returns and Controlling Risk.* McGraw-Hill.
+2. **Qin, T., Liu, T.-Y., & Li, H. (2010).** *A General Approximation Framework of Direct Optimization of Information Retrieval Measures.* Information Retrieval, 13(4), 375–397.
+3. **Blondel, M., Teboul, O., Berthet, Q., & Djolonga, J. (2020).** *Fast Differentiable Sorting and Ranking.* International Conference on Machine Learning (ICML '20).

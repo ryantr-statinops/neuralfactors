@@ -50,3 +50,11 @@ where:
 ## Architectural Diagram
 
 ![FiLM Context Gating Architecture](../assets/film_gating.drawio.svg)
+
+---
+
+## References
+
+1. **Perez, E., Strub, F., de Vries, H., Dumoulin, V., & Courville, A. (2018).** *FiLM: Visual Reasoning with a General Conditioning Layer.* AAAI Conference on Artificial Intelligence (AAAI '18).
+2. **Kelly, B., Pruitt, S., & Su, Y. (2019).** *Characteristics Are Covariances: A Unified Model of Risk and Return.* Journal of Financial Economics, 134(3), 501–524.
+3. **Gu, S., Kelly, B., & Xiu, D. (2020).** *Empirical Asset Pricing via Machine Learning.* The Review of Financial Studies, 33(5), 2223–2273.
