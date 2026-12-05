@@ -36,21 +36,14 @@ def compute_volatility_factors(
     log_hl = np.log(panel["high"] / panel["low"].replace(0.0, np.nan))
     log_co = np.log(panel["close"] / panel["open"].replace(0.0, np.nan))
     gk_var_daily = 0.5 * (log_hl**2) - (2.0 * np.log(2.0) - 1.0) * (log_co**2)
-    gk_vol = (
-        gk_var_daily.groupby(level="ticker", group_keys=False)
-        .transform(lambda s: s.rolling(window=gk_window, min_periods=gk_window).mean())
-        .clip(lower=0.0)
-        .pow(0.5)
-        * np.sqrt(annualization)
-    )
+    gk_vol = gk_var_daily.groupby(level="ticker", group_keys=False).transform(
+        lambda s: s.rolling(window=gk_window, min_periods=gk_window).mean()
+    ).clip(lower=0.0).pow(0.5) * np.sqrt(annualization)
 
     downside_sq = daily_log_ret.clip(upper=0.0) ** 2
-    downside_vol = (
-        downside_sq.groupby(level="ticker", group_keys=False)
-        .transform(lambda s: s.rolling(window=downside_window, min_periods=downside_window).mean())
-        .pow(0.5)
-        * np.sqrt(annualization)
-    )
+    downside_vol = downside_sq.groupby(level="ticker", group_keys=False).transform(
+        lambda s: s.rolling(window=downside_window, min_periods=downside_window).mean()
+    ).pow(0.5) * np.sqrt(annualization)
 
     skew_21 = daily_log_ret.groupby(level="ticker", group_keys=False).transform(
         lambda s: s.rolling(window=skew_window, min_periods=skew_window).skew()

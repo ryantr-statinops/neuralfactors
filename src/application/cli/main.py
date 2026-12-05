@@ -47,9 +47,7 @@ def _prepare_features_from_market(
     asset_cols = list((factors_cfg.get("asset_factors") or {}).keys()) or None
     context_cols = list((factors_cfg.get("context_factors") or {}).keys()) or None
 
-    raw_factors = compute_factor_panel(
-        panel, factor_columns=asset_cols, price_field=price_field
-    )
+    raw_factors = compute_factor_panel(panel, factor_columns=asset_cols, price_field=price_field)
     factor_panel = cross_sectional_zscore(raw_factors, clip_sigma=norm_cfg.get("clip_sigma", 3.0))
     labels = compute_forward_returns(
         panel,
@@ -57,9 +55,7 @@ def _prepare_features_from_market(
         price_field=price_field,
         return_type=str(lbl.get("return_type", "log")),
     )
-    context = compute_context_panel(
-        panel, context_columns=context_cols, price_field=price_field
-    )
+    context = compute_context_panel(panel, context_columns=context_cols, price_field=price_field)
     return factor_panel, labels, context
 
 

@@ -83,7 +83,9 @@ def compute_factor_panel(
     bond_ticker: str = "TLT",
 ) -> pd.DataFrame:
     """Compute requested causal asset factors in the exact column order specified."""
-    target_cols = list(factor_columns) if factor_columns is not None else list(EXPANDED_ASSET_FACTORS)
+    target_cols = (
+        list(factor_columns) if factor_columns is not None else list(EXPANDED_ASSET_FACTORS)
+    )
     requested = set(target_cols)
     known = set(EXPANDED_ASSET_FACTORS)
     unknown = requested - known

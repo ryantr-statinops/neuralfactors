@@ -64,15 +64,17 @@ def compute_extended_liquidity_factors(
     daily_log_ret = np.log(prices / prices.groupby(level="ticker", group_keys=False).shift(1))
     log_vol = np.log1p(panel["volume"].clip(lower=0.0))
 
-    # Compute per-ticker rolling correlation safely
+    # Compute per-ticker rolling correlation safely; constant volume maps to 0.0 after warmup
     pv_corr = pd.Series(np.nan, index=panel.index, dtype=float)
     for ticker, idx in panel.groupby(level="ticker").groups.items():
         _ = ticker
-        pv_corr.loc[idx] = (
-            daily_log_ret.loc[idx]
-            .rolling(window=pv_corr_window, min_periods=pv_corr_window)
-            .corr(log_vol.loc[idx])
-        )
+        r_s = daily_log_ret.loc[idx]
+        v_s = log_vol.loc[idx]
+        corr_s = r_s.rolling(window=pv_corr_window, min_periods=pv_corr_window).corr(v_s)
+        valid_pairs = (r_s.notna() & v_s.notna()).rolling(
+            window=pv_corr_window, min_periods=pv_corr_window
+        ).sum() >= pv_corr_window
+        pv_corr.loc[idx] = corr_s.where(~(valid_pairs & corr_s.isna()), 0.0)
 
     vol_grouped = panel["volume"].groupby(level="ticker", group_keys=False)
     vol_mean = vol_grouped.transform(

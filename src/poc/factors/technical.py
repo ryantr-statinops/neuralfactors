@@ -101,13 +101,18 @@ def compute_candlestick_factors(panel: pd.DataFrame) -> pd.DataFrame:
     """
     validate_market_panel(panel, required_columns=("open", "high", "low", "close"))
     safe_open = panel["open"].replace(0.0, np.nan)
-    hl_range = (panel["high"] - panel["low"]).replace(0.0, np.nan)
+    hl_diff = panel["high"] - panel["low"]
+    hl_range = hl_diff.replace(0.0, np.nan)
+    raw_close_pos = (panel["close"] - panel["low"]) / hl_range
+    # Flat bars (high == low) map to neutral midpoint 0.5 when OHLC values are finite.
+    finite_hlc = panel["high"].notna() & panel["low"].notna() & panel["close"].notna()
+    close_pos = raw_close_pos.where(~(finite_hlc & (hl_diff <= 0.0)), 0.5)
 
     return pd.DataFrame(
         {
             "intraday_ret": (panel["close"] - panel["open"]) / safe_open,
-            "klen": (panel["high"] - panel["low"]) / safe_open,
-            "close_pos": (panel["close"] - panel["low"]) / hl_range,
+            "klen": hl_diff / safe_open,
+            "close_pos": close_pos,
         },
         index=panel.index,
     )
