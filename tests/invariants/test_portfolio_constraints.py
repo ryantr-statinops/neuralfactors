@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from neuralfactor.backtest.portfolio import optimize_portfolio_weights
+from poc.backtest.portfolio import optimize_portfolio_weights
 
 
 @pytest.mark.quick

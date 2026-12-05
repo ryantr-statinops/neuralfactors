@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from neuralfactor.data.splitter import PurgedGroupTimeSeriesSplit
+from poc.data.splitter import PurgedGroupTimeSeriesSplit
 
 
 @pytest.mark.quick
