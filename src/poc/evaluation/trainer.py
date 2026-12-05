@@ -11,10 +11,10 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from neuralfactor.core.serialization import build_model_from_metadata, resolve_device
-from neuralfactor.data.dataset import CrossSectionalDataset
-from neuralfactor.models.losses import pearson_ic_loss, soft_rank_spearman_loss
-from neuralfactor.tracking.mlflow_logger import BaseExperimentLogger, NullLogger
+from poc.artifacts.serialization import build_model_from_metadata, resolve_device
+from poc.data.dataset import CrossSectionalDataset
+from poc.models.losses import pearson_ic_loss, soft_rank_spearman_loss
+from poc.tracking.mlflow_logger import BaseExperimentLogger, NullLogger
 
 ABLATION_VARIANTS: tuple[str, ...] = (
     "linear_ridge",
