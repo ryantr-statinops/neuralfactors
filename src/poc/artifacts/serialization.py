@@ -11,9 +11,9 @@ from typing import Any
 import torch
 from torch import nn
 
-from neuralfactor.alpha.confidence import ConfidenceEstimator
-from neuralfactor.models.baselines import LinearRidgeBaseline, MLPBaseline
-from neuralfactor.models.net import NeuralFactorNet
+from poc.artifacts.confidence import ConfidenceEstimator
+from poc.models.baselines import LinearRidgeBaseline, MLPBaseline
+from poc.models.net import NeuralFactorNet
 
 WEIGHTS_FILENAME = "weights.pt"
 METADATA_FILENAME = "metadata.json"
