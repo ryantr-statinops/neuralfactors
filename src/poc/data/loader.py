@@ -109,3 +109,45 @@ def compute_forward_returns(
 
     labels.name = f"fwd_return_{horizon_days}d"
     return labels
+
+
+def load_yield_spread(
+    source: str | Path,
+    value_column: str | None = None,
+) -> pd.Series:
+    """Load a causal macro yield-spread series (e.g. FRED T10Y2Y) indexed by `date`.
+
+    Supports `.parquet` and `.csv` files (including raw FRED CSVs with `.` missing markers).
+    """
+    path = Path(source)
+    df = _read_table(path)
+
+    if "date" in df.columns:
+        df["date"] = pd.to_datetime(df["date"]).dt.tz_localize(None)
+        df = df.set_index("date")
+    elif "observation_date" in df.columns:
+        df["observation_date"] = pd.to_datetime(df["observation_date"]).dt.tz_localize(None)
+        df = df.set_index("observation_date")
+    elif isinstance(df.index, pd.DatetimeIndex):
+        df.index = pd.to_datetime(df.index).tz_localize(None)
+    else:
+        raise ValueError("Yield spread file must contain a 'date' column or DatetimeIndex.")
+
+    col = value_column
+    if col is None:
+        for candidate in ("yield_spread", "T10Y2Y", "value"):
+            if candidate in df.columns:
+                col = candidate
+                break
+        if col is None:
+            if len(df.columns) != 1:
+                raise ValueError(
+                    f"Cannot infer yield spread column from {list(df.columns)}; pass `value_column`."
+                )
+            col = str(df.columns[0])
+
+    series = pd.to_numeric(df[col], errors="coerce").dropna()
+    series.index = pd.DatetimeIndex(series.index, name="date")
+    series = series[~series.index.duplicated(keep="last")].sort_index()
+    series.name = "yield_spread"
+    return series
