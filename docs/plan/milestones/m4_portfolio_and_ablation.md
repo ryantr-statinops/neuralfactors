@@ -6,16 +6,16 @@
 
 ## Tasks
 
-- [ ] **M4.1 Portfolio Optimizer (`src/neuralfactor/backtest/portfolio.py`):**
+- [x] **M4.1 Portfolio Optimizer (`src/poc/backtest/portfolio.py`):**
   - Implement turnover- and cost-penalized QP (`risk_aversion: 1.0`, `turnover_penalty: 0.5`, `dollar_neutral: true`, `max_position: 0.20`, `max_leverage: 1.0`).
-- [ ] **M4.2 Performance Metrics (`src/neuralfactor/backtest/metrics.py`):**
+- [x] **M4.2 Performance Metrics (`src/poc/backtest/metrics.py`):**
   - Compute net-of-cost `sharpe`, `rank_ic`, `turnover`, `max_drawdown`, and `breakeven_cost`.
-- [ ] **M4.3 Entrypoints (`train.py`, `evaluate.py`, `backtest.py`):**
-  - Wire CLI scripts reading `configs/*.yaml` with deterministic `seed: 42`.
-- [ ] **M4.4 Ablation Study (`A0`–`A4`):**
-  - Run full walk-forward backtests across cost tiers (`0`, `10`, `22` bps).
+- [x] **M4.3 Entrypoints (`src/application/cli/main.py`, `src/poc/evaluation/{trainer,evaluator}.py`):**
+  - Wire unified `neuralfactor` CLI (`train`, `evaluate`, `predict`, `report`) reading `configs/*.yaml` with deterministic `seed: 42`.
+- [ ] **M4.4 Ablation Study (`A0`–`A4` on Real Market Panel):**
+  - Run full walk-forward backtests across cost tiers (`0`, `10`, `22` bps) on empirical ETF data.
   - Execute Interpretability Pruning Gate (`A3` vs `A4`).
-- [ ] **M4.5 Backtest Tearsheet & MLflow Ablation (`src/neuralfactor/viz/backtest.py`):**
+- [x] **M4.5 Backtest Tearsheet & MLflow Ablation (`src/poc/viz/backtest.py`):**
   - Plot net-of-cost equity curves, underwater drawdowns, cost-sensitivity / breakeven curves, and portfolio weight/turnover heatmaps.
   - Log full `A0`–`A4` comparison metrics and tearsheet figures to MLflow parent runs.
 
