@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from neuralfactor.cli import main
+from application.cli.main import main
 
 
 @pytest.mark.quick
