@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from neuralfactor.models.film import FiLMGenerator
+from poc.models.film import FiLMGenerator
 
 
 @pytest.mark.quick

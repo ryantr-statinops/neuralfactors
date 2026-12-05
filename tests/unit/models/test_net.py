@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from neuralfactor.models.net import NeuralFactorNet
+from poc.models.net import NeuralFactorNet
 
 
 @pytest.mark.quick

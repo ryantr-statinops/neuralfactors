@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from neuralfactor.models.baselines import LinearRidgeBaseline, MLPBaseline
+from poc.models.baselines import LinearRidgeBaseline, MLPBaseline
 
 
 @pytest.mark.quick

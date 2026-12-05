@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from neuralfactor.models.dcn import CrossNetwork
+from poc.models.dcn import CrossNetwork
 
 
 @pytest.mark.quick

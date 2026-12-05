@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from neuralfactor.models.losses import (
+from poc.models.losses import (
     pearson_ic,
     pearson_ic_loss,
     soft_rank_spearman,
