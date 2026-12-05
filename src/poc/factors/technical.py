@@ -55,3 +55,37 @@ def compute_technical_factors(
         },
         index=panel.index,
     )
+
+
+def compute_extended_momentum_factors(
+    panel: pd.DataFrame,
+    price_field: str = "adj_close",
+    momentum_1m_lookback: int = 21,
+    dist_high_window: int = 252,
+    ma_window: int = 21,
+) -> pd.DataFrame:
+    """Compute causal 1-month momentum, 52-week high distance, and MA ratio.
+
+    References:
+    - Gu, Kelly & Xiu (2020) for short/medium-term momentum.
+    - George & Hwang (2004) & Qlib Alpha158 for distance-to-high and MA ratios.
+    """
+    validate_market_panel(panel, required_columns=(price_field, "high"))
+    prices = panel[price_field]
+    highs = panel["high"]
+
+    rolling_high = highs.groupby(level="ticker", group_keys=False).transform(
+        lambda s: s.rolling(window=dist_high_window, min_periods=dist_high_window).max()
+    )
+    rolling_ma = prices.groupby(level="ticker", group_keys=False).transform(
+        lambda s: s.rolling(window=ma_window, min_periods=ma_window).mean()
+    )
+
+    return pd.DataFrame(
+        {
+            "momentum_1m": _log_return_over_window(prices, lookback_days=momentum_1m_lookback),
+            "dist_high_252": prices / rolling_high.replace(0.0, np.nan) - 1.0,
+            "ma_ratio_21": prices / rolling_ma.replace(0.0, np.nan) - 1.0,
+        },
+        index=panel.index,
+    )
