@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from neuralfactor import AlphaEngine
-from neuralfactor.alpha.confidence import ConfidenceEstimator
-from neuralfactor.core.serialization import save_artifact_bundle
-from neuralfactor.models.net import NeuralFactorNet
+from application.sdk.confidence import ConfidenceEstimator
+from application.sdk.engine import AlphaEngine
+from poc.artifacts.serialization import save_artifact_bundle
+from poc.models.net import NeuralFactorNet
 
 
 @pytest.mark.quick

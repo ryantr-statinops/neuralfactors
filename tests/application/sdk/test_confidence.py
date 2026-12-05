@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from neuralfactor.alpha.confidence import ConfidenceEstimator
+from application.sdk.confidence import ConfidenceEstimator
 
 
 @pytest.mark.quick

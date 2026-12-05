@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from neuralfactor.alpha.ranking import rank_cross_section
+from application.sdk.ranking import rank_cross_section
 
 
 @pytest.mark.quick

@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from neuralfactor.alpha.signals import generate_signals
+from application.sdk.signals import generate_signals
 
 
 @pytest.mark.quick
