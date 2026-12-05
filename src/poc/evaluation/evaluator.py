@@ -10,11 +10,11 @@ import numpy as np
 import pandas as pd
 import torch
 
-from neuralfactor.backtest.metrics import evaluate_backtest
-from neuralfactor.backtest.portfolio import optimize_portfolio_weights
-from neuralfactor.data.dataset import CrossSectionalDataset
-from neuralfactor.data.splitter import PurgedGroupTimeSeriesSplit
-from neuralfactor.engine.trainer import ABLATION_VARIANTS, build_variant_model, train_model
+from poc.backtest.metrics import evaluate_backtest
+from poc.backtest.portfolio import optimize_portfolio_weights
+from poc.data.dataset import CrossSectionalDataset
+from poc.data.splitter import PurgedGroupTimeSeriesSplit
+from poc.evaluation.trainer import ABLATION_VARIANTS, build_variant_model, train_model
 
 
 @dataclass(frozen=True)
