@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.figure import Figure
 
-from neuralfactor.data.splitter import FoldSplit
+from poc.data.splitter import FoldSplit
 
 
 def plot_purged_splits(folds: Sequence[FoldSplit]) -> Figure:

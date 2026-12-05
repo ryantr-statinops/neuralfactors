@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 
-from neuralfactor.backtest.metrics import BacktestReport
+from poc.backtest.metrics import BacktestReport
 
 
 def plot_backtest_tearsheet(
