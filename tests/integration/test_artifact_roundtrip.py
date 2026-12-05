@@ -3,9 +3,9 @@
 import pytest
 import torch
 
-from neuralfactor.alpha.confidence import ConfidenceEstimator
-from neuralfactor.core.serialization import load_artifact_bundle, save_artifact_bundle
-from neuralfactor.models.net import NeuralFactorNet
+from poc.artifacts.confidence import ConfidenceEstimator
+from poc.artifacts.serialization import load_artifact_bundle, save_artifact_bundle
+from poc.models.net import NeuralFactorNet
 
 
 @pytest.mark.quick
