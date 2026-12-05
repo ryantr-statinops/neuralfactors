@@ -44,13 +44,14 @@ api = [
 ]
 
 [project.scripts]
-neuralfactor = "neuralfactor.cli:main"
+neuralfactor = "application.cli.main:main"
 
 [tool.setuptools.dynamic]
-version = { attr = "neuralfactor.__version__" }
+version = { attr = "poc.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["poc*", "application*"]
 
 [tool.ruff]
 line-length = 100
@@ -66,6 +67,9 @@ select = [
     "B",   # flake8-bugbear
 ]
 ignore = ["E501"]  # line length handled by black/formatter
+
+[tool.ruff.lint.isort]
+known-first-party = ["poc", "application"]
 
 [tool.black]
 line-length = 100
