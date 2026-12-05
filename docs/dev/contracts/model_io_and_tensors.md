@@ -1,6 +1,6 @@
 # Model I/O and Tensor Shape Contract
 
-All PyTorch modules in `src/neuralfactor/models/` must follow uniform tensor shapes, dtypes, and shape-comment annotations.
+All PyTorch modules in `src/poc/models/` must follow uniform tensor shapes, dtypes, and shape-comment annotations.
 
 ---
 
@@ -45,4 +45,4 @@ All PyTorch modules in `src/neuralfactor/models/` must follow uniform tensor sha
 
 1. **Dtype:** `torch.float32` for model weights and forward/backward passes; `torch.bool` for asset masks.
 2. **Device:** Resolved via `training.device: auto` (`cuda` if available else `cpu`). Modules must never hardcode `.cuda()`.
-3. **Second-Order Gradients:** For `engine/discovery.py` Hessian/interaction extraction ($\frac{\partial^2 \hat{r}}{\partial f_a \partial f_b}$), inputs `x` require `requires_grad_(True)` and activations must be twice-differentiable (`GELU` satisfies this; avoid non-smooth `ReLU` when computing 2nd-order derivatives).
+3. **Second-Order Gradients:** For `poc/evaluation/discovery.py` Hessian/interaction extraction ($\frac{\partial^2 \hat{r}}{\partial f_a \partial f_b}$), inputs `x` require `requires_grad_(True)` and activations must be twice-differentiable (`GELU` satisfies this; avoid non-smooth `ReLU` when computing 2nd-order derivatives).
