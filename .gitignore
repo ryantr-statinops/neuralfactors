@@ -48,7 +48,7 @@ data/context/
 *.pt
 *.onnx
 *.bin
-experiments/
+/experiments/
 checkpoints/
 mlruns/
 mlartifacts/
