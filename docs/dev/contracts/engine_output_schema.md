@@ -4,10 +4,10 @@ Defines the public Python SDK contract for `AlphaEngine` and the standardized cr
 
 ---
 
-## 1. Python SDK Contract (`neuralfactor.AlphaEngine`)
+## 1. Python SDK Contract (`application.sdk.AlphaEngine`)
 
 ```python
-from neuralfactor import AlphaEngine
+from application.sdk import AlphaEngine
 
 engine = AlphaEngine.from_pretrained("artifacts/neuralfactor-etf-v1")
 result = engine.predict(data=market_data, factors=factor_data, context=macro_context)
@@ -40,6 +40,6 @@ Each `(timestamp, symbol)` prediction row exposes strictly separated fields:
 
 ## 3. Separation Invariants
 
-1. **Score vs. Confidence:** `confidence` must be estimated via OOS calibration or dispersion/stability metrics (`alpha/confidence.py`), not copied directly from `alpha_score`.
-2. **Score vs. Signal:** `signal` is a thresholded transformation (`alpha/signals.py`) governed by config rules (`top_quantile`, `bottom_quantile`, `min_confidence`).
-3. **Downstream Responsibility:** `AlphaEngine` does not execute orders, size capital, or manage broker state. Portfolio weights and execution belong to `backtest/portfolio.py` or downstream OMS systems.
+1. **Score vs. Confidence:** `confidence` must be estimated via OOS calibration or dispersion/stability metrics (`poc/artifacts/confidence.py`, re-exported via `application/sdk/confidence.py`), not copied directly from `alpha_score`.
+2. **Score vs. Signal:** `signal` is a thresholded transformation (`application/sdk/signals.py`) governed by config rules (`top_quantile`, `bottom_quantile`, `min_confidence`).
+3. **Downstream Responsibility:** `AlphaEngine` does not execute orders, size capital, or manage broker state. Portfolio weights and execution belong to `poc/backtest/portfolio.py` or downstream OMS systems.
