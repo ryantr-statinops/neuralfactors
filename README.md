@@ -2,7 +2,7 @@
 
 PyTorch framework exploring non-linear factor interactions and regime conditioning for cross-sectional quantitative strategies.
 
-![Status](https://img.shields.io/badge/status-design%20%26%20spec-orange)
+![Status](https://img.shields.io/badge/status-PoC%20%26%20App%20Implemented-brightgreen)
 ![Python](https://img.shields.io/badge/python->=3.10-blue)
 ![uv](https://img.shields.io/badge/package%20manager-uv-blueviolet)
 ![Docker](https://img.shields.io/badge/docker-ready-blue)
@@ -65,7 +65,7 @@ The framework models the non-linear interaction surface conditional on point-in-
 
 ## Project Status & Setup
 
-The project is currently in **Phase 0: Design & Specification**.
+The codebase implements both **Layer 1 (`src/poc/`)** — Research & PoC Core (`data`, `factors`, `models`, `evaluation`, `backtest`, `artifacts`, `viz`, `tracking`) — and **Layer 2 (`src/application/`)** — Serving Layer (`sdk`, `cli`, `api`), verified on synthetic data. Empirical real-market ablation and net-of-cost Go/No-Go validation remain open in [M4](docs/plan/milestones/m4.md).
 
 ### Fast Setup with `uv` (Recommended)
 
@@ -74,12 +74,13 @@ The project is currently in **Phase 0: Design & Specification**.
 git clone https://github.com/ryantr-statinops/neuralfactors.git
 cd neuralfactors
 
-# Create virtual environment and sync all dependencies
-uv sync --extra dev
+# Create virtual environment and sync all dependencies (including API serving extra)
+uv sync --extra dev --extra api
 source .venv/bin/activate
 
-# Run tests
+# Run tests and SDK quickstart
 uv run pytest
+uv run python examples/sdk_quickstart.py
 ```
 
 ### Containerized Setup with Docker
@@ -97,7 +98,7 @@ docker compose run --rm test
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,api]"
 pytest
 ```
 
