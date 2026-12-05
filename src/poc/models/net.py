@@ -7,8 +7,8 @@ from collections.abc import Sequence
 import torch
 from torch import nn
 
-from neuralfactor.models.dcn import CrossNetwork
-from neuralfactor.models.film import FiLMGenerator, _make_activation
+from poc.models.dcn import CrossNetwork
+from poc.models.film import FiLMGenerator, _make_activation
 
 
 class NeuralFactorNet(nn.Module):

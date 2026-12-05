@@ -7,7 +7,7 @@ from collections.abc import Sequence
 import torch
 from torch import nn
 
-from neuralfactor.models.film import _make_activation
+from poc.models.film import _make_activation
 
 
 class LinearRidgeBaseline(nn.Module):
