@@ -37,6 +37,11 @@ dev = [
 tracking = [
     "mlflow>=2.16.0",
 ]
+api = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.29.0",
+    "pydantic>=2.6.0",
+]
 
 [project.scripts]
 neuralfactor = "neuralfactor.cli:main"
