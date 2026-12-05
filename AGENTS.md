@@ -3,7 +3,7 @@
 ## Project Overview
 NeuralFactor is a PyTorch research engine for exploring **non-linear financial factor interactions** and building **regime-conditional alpha models**. Instead of assuming linear/additive relationships like Fama-French, the project learns the function $\hat{r}_{i,t+1} = f_\theta(X_{i,t}, Z_t)$, where $X$ is an asset-level factor vector and $Z$ is the point-in-time macro/regime context. The scope covers four modules: interaction discovery (DCN), context modulation (FiLM), cross-sectional ranking (IC/rank losses), and a friction-aware portfolio engine.
 
-> Current status: **Phase 0 — Design & Specification**. Documentation, packaging, `configs/`, and the empty `src/neuralfactor/` package skeleton exist. Model/engine implementations (`train.py`, `evaluate.py`, `backtest.py`) are not implemented yet; their planned layout is described in `docs/spec/06_architecture_and_roadmap.md`.
+> Current status: **PoC & Application Implemented (Synthetic-Verified); Empirical M4.4 Real-Data Gate Open**. Both Layer 1 (`src/poc/`) and Layer 2 (`src/application/`) are implemented and verified on synthetic data (`pytest`). Real-market ablation and net-of-cost Go/No-Go validation remain open in [docs/plan/milestones/m4.md](docs/plan/milestones/m4.md).
 
 ## Tech Stack & Environment
 - **Language & Runtime:** Python `>=3.10` (declared in `pyproject.toml`)
@@ -11,14 +11,14 @@ NeuralFactor is a PyTorch research engine for exploring **non-linear financial f
 - **Package & Environment Manager:** `uv` (recommended) with deterministic `uv.lock`, plus standard `pip` + `venv` compatibility
 - **Containerization:** Docker (`Dockerfile`, `docker-compose.yml`)
 - **Build backend:** `setuptools>=61.0` + `wheel`, with package discovery under `src/`
-- **Dev tooling (extra `dev`):** pytest, black, ruff, matplotlib, jupyter
+- **Dev & optional tooling:** `dev` (pytest, black, ruff, matplotlib, jupyter), `api` (fastapi, uvicorn, pydantic), `tracking` (mlflow)
 - **CI:** GitHub Actions runs `ruff`, `black`, and `pytest` across Python 3.10-3.12 using `astral-sh/setup-uv`
 - **Hooks:** `pre-commit` (trailing whitespace, YAML check, ruff, black)
 
 ## Build and Development Commands
 - **Environment setup (uv - Recommended):**
   ```bash
-  uv sync --extra dev
+  uv sync --extra dev --extra api
   source .venv/bin/activate
   ```
 - **Environment setup (Docker):**
@@ -29,9 +29,9 @@ NeuralFactor is a PyTorch research engine for exploring **non-linear financial f
   ```bash
   python3 -m venv venv
   source venv/bin/activate
-  pip install -e ".[dev]"
+  pip install -e ".[dev,api]"
   ```
-- **Development:** no entrypoint yet (planned: `train.py`, `evaluate.py`, `backtest.py`) — **not present in the repo**
+- **CLI & SDK:** `neuralfactor` CLI (`application.cli.main:main`), `application.sdk.AlphaEngine`, `application.api.app`, and `examples/sdk_quickstart.py`
 
 ## Testing Commands
 - **Run Tests (uv):** `uv run pytest`
@@ -40,7 +40,7 @@ NeuralFactor is a PyTorch research engine for exploring **non-linear financial f
 - **Lint:** `uv run ruff check .`
 
 ## Coding Style & Conventions (Inferred)
-- **Layout:** src-layout — library code lives under `src/neuralfactor/`, split by domain into `data/`, `factors/`, `models/`, `engine/`, `backtest/`.
+- **Layout:** two-layer `src/` layout — Layer 1 `src/poc/` (`data/`, `factors/`, `models/`, `evaluation/`, `backtest/`, `artifacts/`, `viz/`, `tracking/`) for research & PoC, and Layer 2 `src/application/` (`sdk/`, `cli/`, `api/`) for serving. `src/poc/` must never import `src/application/` (enforced by `tests/integration/test_architecture_boundaries.py`).
 - **Naming:** `snake_case` for modules/files (`interaction_discovery.py`, `portfolio.py`); `PascalCase` for classes; `snake_case` for functions and variables.
 - **PyTorch:** each layer/model is its own `nn.Module` (`dcn.py`, `film.py`, `net.py`); losses are kept separate in `losses.py`.
 - **Configuration:** hyperparameters and universes are loaded from YAML files in `configs/` (`dataset.yaml`, `factors.yaml`, `model.yaml`, `backtest.yaml`), not hard-coded.
