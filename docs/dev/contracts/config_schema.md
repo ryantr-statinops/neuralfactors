@@ -46,13 +46,13 @@ Full mathematical definitions and quant citations live in [factor_catalog.md](fa
 | Key Path | Type / Default | Consumed By | Notes |
 |---|---|---|---|
 | `model.dcn.num_cross_layers` | `int` (`2`) | `models/dcn.py` | Depth $L$ of cross network |
-| `model.dcn.cross_rank` | `int \| null` (`null`) | `models/dcn.py` | `null` = full-rank $W_l$ |
+| `model.dcn.cross_rank` | `int \| null` (`6`) | `models/dcn.py` | Low-rank factorization (`null` = full-rank $W_l$) |
 | `model.film.context_hidden_dims` | `list[int]` (`[32, 32]`) | `models/film.py` | MLP generating $\gamma(Z_t), \beta(Z_t)$ |
-| `model.mlp.hidden_dims` | `list[int]` (`[128, 64]`) | `models/net.py` | Optional residual branch; `[]` disables MLP |
+| `model.mlp.hidden_dims` | `list[int]` (`[64, 32]`) | `models/net.py` | Optional residual branch; `[]` disables MLP |
 | `model.mlp.dropout` | `float` (`0.2`) | `models/net.py` | Residual dropout |
 | `model.head` / `activation` | `rank_ic` / `gelu` | `models/net.py` | Output head & nonlinearity |
 | `loss.name` / `temperature` | `soft_rank_spearman` / `0.1` | `models/losses.py` | Alternative: `pearson_ic` |
-| `training.*` | `epochs: 100`, `batch_size: 1`, `lr: 1e-3`, `seed: 42`, `device: auto` | `train.py` | `batch_size: 1` = 1 cross-section per step |
+| `training.*` | `epochs: 100`, `batch_size: 8`, `lr: 1e-3`, `weight_decay: 5e-4`, `seed: 42`, `device: auto` | `evaluation/trainer.py` | `batch_size: 8` = 8 cross-sections per step |
 
 ---
 
