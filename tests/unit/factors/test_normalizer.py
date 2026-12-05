@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from neuralfactor.factors.normalizer import cross_sectional_zscore
+from poc.factors.normalizer import cross_sectional_zscore
 
 
 @pytest.mark.quick

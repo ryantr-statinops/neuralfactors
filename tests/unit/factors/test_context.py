@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from neuralfactor.factors.context import compute_context_features
+from poc.factors.context import compute_context_features
 
 
 def _make_panel(n_days: int = 120) -> pd.DataFrame:

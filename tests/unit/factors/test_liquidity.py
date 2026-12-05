@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from neuralfactor.factors.liquidity import compute_liquidity_factors
+from poc.factors.liquidity import compute_liquidity_factors
 
 
 def _make_liquidity_panel(n_days: int = 40) -> pd.DataFrame:

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from neuralfactor.factors.technical import compute_technical_factors
+from poc.factors.technical import compute_technical_factors
 
 
 def _make_price_panel(n_days: int = 300) -> pd.DataFrame:
