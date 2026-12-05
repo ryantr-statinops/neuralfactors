@@ -45,3 +45,48 @@ def compute_liquidity_factors(
         },
         index=panel.index,
     )
+
+
+def compute_extended_liquidity_factors(
+    panel: pd.DataFrame,
+    price_field: str = "adj_close",
+    pv_corr_window: int = 21,
+    volume_vol_window: int = 21,
+) -> pd.DataFrame:
+    """Compute causal price-volume correlation and volume coefficient of variation.
+
+    Returns columns `["pv_corr_21", "volume_vol_21"]`:
+    - `pv_corr_21`: rolling correlation between daily log returns and log(1 + volume) (Qlib Alpha158 / WorldQuant 101).
+    - `volume_vol_21`: rolling std(volume) / mean(volume) (Chordia et al., 2001).
+    """
+    validate_market_panel(panel, required_columns=(price_field, "volume"))
+    prices = panel[price_field]
+    daily_log_ret = np.log(prices / prices.groupby(level="ticker", group_keys=False).shift(1))
+    log_vol = np.log1p(panel["volume"].clip(lower=0.0))
+
+    # Compute per-ticker rolling correlation safely
+    pv_corr = pd.Series(np.nan, index=panel.index, dtype=float)
+    for ticker, idx in panel.groupby(level="ticker").groups.items():
+        _ = ticker
+        pv_corr.loc[idx] = (
+            daily_log_ret.loc[idx]
+            .rolling(window=pv_corr_window, min_periods=pv_corr_window)
+            .corr(log_vol.loc[idx])
+        )
+
+    vol_grouped = panel["volume"].groupby(level="ticker", group_keys=False)
+    vol_mean = vol_grouped.transform(
+        lambda s: s.rolling(window=volume_vol_window, min_periods=volume_vol_window).mean()
+    )
+    vol_std = vol_grouped.transform(
+        lambda s: s.rolling(window=volume_vol_window, min_periods=volume_vol_window).std(ddof=1)
+    )
+    volume_vol_21 = vol_std / vol_mean.replace(0.0, np.nan)
+
+    return pd.DataFrame(
+        {
+            "pv_corr_21": pv_corr,
+            "volume_vol_21": volume_vol_21,
+        },
+        index=panel.index,
+    )
