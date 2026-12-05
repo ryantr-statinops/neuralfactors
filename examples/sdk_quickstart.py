@@ -8,10 +8,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from neuralfactor import AlphaEngine
-from neuralfactor.alpha.confidence import ConfidenceEstimator
-from neuralfactor.core.serialization import save_artifact_bundle
-from neuralfactor.models.net import NeuralFactorNet
+from application.sdk import AlphaEngine, ConfidenceEstimator
+from poc.artifacts.serialization import save_artifact_bundle
+from poc.models.net import NeuralFactorNet
 
 
 def main() -> None:
