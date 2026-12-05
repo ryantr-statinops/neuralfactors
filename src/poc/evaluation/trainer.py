@@ -125,6 +125,7 @@ def train_model(
     loss_name: str = "soft_rank_spearman",
     temperature: float = 0.1,
     epochs: int = 30,
+    batch_size: int = 1,
     lr: float = 1e-3,
     weight_decay: float = 1e-4,
     patience: int = 10,
@@ -166,7 +167,7 @@ def train_model(
         )
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
-    loader = DataLoader(train_dataset, batch_size=1, shuffle=False)
+    loader = DataLoader(train_dataset, batch_size=max(1, batch_size), shuffle=False)
     val_loader = (
         DataLoader(val_dataset, batch_size=1, shuffle=False) if val_dataset is not None else None
     )
