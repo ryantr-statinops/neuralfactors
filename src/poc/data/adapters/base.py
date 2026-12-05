@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from neuralfactor.data.schema import validate_context_frame, validate_factor_panel
+from poc.data.schema import validate_context_frame, validate_factor_panel
 
 
 @dataclass(frozen=True)

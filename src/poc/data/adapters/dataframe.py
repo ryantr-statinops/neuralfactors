@@ -6,8 +6,8 @@ from collections.abc import Sequence
 
 import pandas as pd
 
-from neuralfactor.data.adapters.base import AdaptedInputs, BaseDataAdapter
-from neuralfactor.data.schema import CONTEXT_INDEX_NAME, PANEL_INDEX_NAMES
+from poc.data.adapters.base import AdaptedInputs, BaseDataAdapter
+from poc.data.schema import CONTEXT_INDEX_NAME, PANEL_INDEX_NAMES
 
 
 class DataFrameAdapter(BaseDataAdapter):
