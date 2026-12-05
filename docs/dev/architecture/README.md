@@ -1,6 +1,6 @@
 # Architecture (`docs/dev/architecture/`)
 
-Internal software structure and data flow across `src/neuralfactor/`.
+Internal software structure and data flow across `src/poc/` (Research Core) and `src/application/` (SDK, CLI, FastAPI).
 
 | Document | Focus |
 |---|---|
