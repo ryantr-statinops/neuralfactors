@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 from matplotlib.figure import Figure
 
-from neuralfactor.backtest.metrics import evaluate_backtest
-from neuralfactor.viz.backtest import plot_backtest_tearsheet, plot_cost_sensitivity
+from poc.backtest.metrics import evaluate_backtest
+from poc.viz.backtest import plot_backtest_tearsheet, plot_cost_sensitivity
 
 
 @pytest.mark.quick

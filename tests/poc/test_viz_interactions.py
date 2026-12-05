@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 from matplotlib.figure import Figure
 
-from neuralfactor.viz.interactions import plot_interaction_heatmap, plot_oos_ic_series
+from poc.viz.interactions import plot_interaction_heatmap, plot_oos_ic_series
 
 
 @pytest.mark.quick

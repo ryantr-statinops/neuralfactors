@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from matplotlib.figure import Figure
 
-from neuralfactor.viz.training import plot_film_diagnostics, plot_training_curves
+from poc.viz.training import plot_film_diagnostics, plot_training_curves
 
 
 @pytest.mark.quick

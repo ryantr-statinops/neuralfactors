@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 from matplotlib.figure import Figure
 
-from neuralfactor.data.splitter import PurgedGroupTimeSeriesSplit
-from neuralfactor.viz.data import plot_factor_distributions, plot_purged_splits
+from poc.data.splitter import PurgedGroupTimeSeriesSplit
+from poc.viz.data import plot_factor_distributions, plot_purged_splits
 
 
 @pytest.mark.quick
