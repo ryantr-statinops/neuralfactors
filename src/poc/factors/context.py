@@ -29,13 +29,21 @@ def compute_context_features(
     zscore_window: int = 252,
     yield_spread: pd.Series | None = None,
     amihud_series: pd.Series | None = None,
+    include_extended: bool = False,
+    corr_window: int = 63,
+    market_ticker: str = "SPY",
+    bond_ticker: str = "TLT",
 ) -> pd.DataFrame:
     """Compute point-in-time causal macro context Z_t.
 
-    Columns:
+    Columns (default):
     - `realized_vol_regime`: causal rolling z-score of cross-sectional market volatility.
     - `yield_curve_slope`: causal rolling z-score of `yield_spread` (or 0.0 if omitted).
     - `liquidity_stress`: causal rolling z-score of cross-sectional mean Amihud illiquidity.
+
+    Additional columns when `include_extended=True`:
+    - `cross_sectional_dispersion`: causal z-score of daily cross-sectional return std (Stivers & Sun, 2010).
+    - `equity_bond_corr`: causal z-score of rolling equity-bond correlation (Baele et al., 2010).
     """
     validate_market_panel(panel, required_columns=(price_field, "close", "volume"))
     prices = panel[price_field]
@@ -61,12 +69,29 @@ def compute_context_features(
     else:
         yield_curve_slope = pd.Series(0.0, index=mkt_ret.index, dtype=float)
 
+    data = {
+        "realized_vol_regime": realized_vol_regime,
+        "yield_curve_slope": yield_curve_slope,
+        "liquidity_stress": liquidity_stress,
+    }
+
+    if include_extended:
+        cs_disp = daily_ret.groupby(level="date").std(ddof=0).reindex(mkt_ret.index)
+        data["cross_sectional_dispersion"] = _causal_rolling_zscore(cs_disp, window=zscore_window)
+
+        ret_wide = daily_ret.unstack(level="ticker").sort_index().reindex(mkt_ret.index)
+        if market_ticker in ret_wide.columns and bond_ticker in ret_wide.columns:
+            eq_bond_raw = (
+                ret_wide[market_ticker]
+                .rolling(window=corr_window, min_periods=corr_window)
+                .corr(ret_wide[bond_ticker])
+            )
+            data["equity_bond_corr"] = _causal_rolling_zscore(eq_bond_raw, window=zscore_window)
+        else:
+            data["equity_bond_corr"] = pd.Series(0.0, index=mkt_ret.index, dtype=float)
+
     ctx = pd.DataFrame(
-        {
-            "realized_vol_regime": realized_vol_regime,
-            "yield_curve_slope": yield_curve_slope,
-            "liquidity_stress": liquidity_stress,
-        },
+        data,
         index=pd.DatetimeIndex(mkt_ret.index, name=CONTEXT_INDEX_NAME),
     )
     return validate_context_frame(ctx, context_columns=list(ctx.columns))
