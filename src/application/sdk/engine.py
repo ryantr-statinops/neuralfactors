@@ -14,10 +14,8 @@ from application.sdk.ranking import rank_cross_section
 from application.sdk.signals import generate_signals
 from poc.artifacts.serialization import ArtifactBundle, load_artifact_bundle, resolve_device
 from poc.data.adapters import BaseDataAdapter, DataFrameAdapter
-from poc.factors.context import compute_context_features
-from poc.factors.liquidity import compute_liquidity_factors
 from poc.factors.normalizer import cross_sectional_zscore
-from poc.factors.technical import compute_technical_factors
+from poc.factors.registry import compute_context_panel, compute_factor_panel
 
 
 @dataclass(frozen=True)
@@ -109,16 +107,7 @@ class AlphaEngine:
         return cls(bundle=bundle, device=device, adapter=adapter)
 
     def _build_factors_from_market_data(self, data: pd.DataFrame) -> pd.DataFrame:
-        tech = compute_technical_factors(data)
-        liq = compute_liquidity_factors(data)
-        combined = pd.concat([tech, liq], axis=1)
-        missing = [c for c in self.bundle.factor_columns if c not in combined.columns]
-        if missing:
-            raise ValueError(
-                f"Market data pipeline cannot synthesize required factor columns {missing}; "
-                "pass `factors=` explicitly."
-            )
-        return combined[self.bundle.factor_columns]
+        return compute_factor_panel(data, factor_columns=self.bundle.factor_columns)
 
     @torch.no_grad()
     def predict(
@@ -136,7 +125,7 @@ class AlphaEngine:
         factor_df = factors if factors is not None else self._build_factors_from_market_data(data)
         ctx_df = context
         if ctx_df is None and self.bundle.context_columns and data is not None:
-            ctx_df = compute_context_features(data)
+            ctx_df = compute_context_panel(data, context_columns=self.bundle.context_columns)
             valid_ctx_dates = ctx_df.dropna().index
             ctx_df = ctx_df.loc[valid_ctx_dates]
             if isinstance(factor_df.index, pd.MultiIndex) and "date" in factor_df.index.names:
