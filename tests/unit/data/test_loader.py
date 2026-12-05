@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from neuralfactor.data.loader import compute_forward_returns, load_market_panel
+from poc.data.loader import compute_forward_returns, load_market_panel
 
 
 def _sample_flat_market_df() -> pd.DataFrame:

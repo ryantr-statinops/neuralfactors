@@ -6,7 +6,7 @@ import pytest
 import torch
 from torch.utils.data import DataLoader
 
-from neuralfactor.data.dataset import CrossSectionalDataset
+from poc.data.dataset import CrossSectionalDataset
 
 
 @pytest.mark.quick

@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from neuralfactor.data.schema import (
+from poc.data.schema import (
     DataSchemaError,
     validate_context_frame,
     validate_factor_panel,

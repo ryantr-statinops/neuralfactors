@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 import torch
 
-from neuralfactor.data.adapters import DataFrameAdapter
+from poc.data.adapters import DataFrameAdapter
 
 
 @pytest.mark.quick
