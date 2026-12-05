@@ -38,6 +38,9 @@ tracking = [
     "mlflow>=2.16.0",
 ]
 
+[project.scripts]
+neuralfactor = "neuralfactor.cli:main"
+
 [tool.setuptools.dynamic]
 version = { attr = "neuralfactor.__version__" }
 
