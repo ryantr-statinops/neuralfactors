@@ -9,15 +9,15 @@ from typing import Any
 import pandas as pd
 import torch
 
-from neuralfactor.alpha.confidence import ConfidenceEstimator
-from neuralfactor.alpha.ranking import rank_cross_section
-from neuralfactor.alpha.signals import generate_signals
-from neuralfactor.core.serialization import ArtifactBundle, load_artifact_bundle, resolve_device
-from neuralfactor.data.adapters import BaseDataAdapter, DataFrameAdapter
-from neuralfactor.factors.context import compute_context_features
-from neuralfactor.factors.liquidity import compute_liquidity_factors
-from neuralfactor.factors.normalizer import cross_sectional_zscore
-from neuralfactor.factors.technical import compute_technical_factors
+from application.sdk.confidence import ConfidenceEstimator
+from application.sdk.ranking import rank_cross_section
+from application.sdk.signals import generate_signals
+from poc.artifacts.serialization import ArtifactBundle, load_artifact_bundle, resolve_device
+from poc.data.adapters import BaseDataAdapter, DataFrameAdapter
+from poc.factors.context import compute_context_features
+from poc.factors.liquidity import compute_liquidity_factors
+from poc.factors.normalizer import cross_sectional_zscore
+from poc.factors.technical import compute_technical_factors
 
 
 @dataclass(frozen=True)
