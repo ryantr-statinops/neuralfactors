@@ -5,12 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from neuralfactor.data.schema import (
+from poc.data.schema import (
     CONTEXT_INDEX_NAME,
     validate_context_frame,
     validate_market_panel,
 )
-from neuralfactor.factors.liquidity import compute_liquidity_factors
+from poc.factors.liquidity import compute_liquidity_factors
 
 
 def _causal_rolling_zscore(series: pd.Series, window: int, eps: float = 1e-8) -> pd.Series:

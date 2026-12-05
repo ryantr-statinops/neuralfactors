@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from neuralfactor.data.schema import validate_factor_panel
+from poc.data.schema import validate_factor_panel
 
 
 def cross_sectional_zscore(

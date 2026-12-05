@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from neuralfactor.data.schema import validate_market_panel
+from poc.data.schema import validate_market_panel
 
 
 def _log_return_over_window(
