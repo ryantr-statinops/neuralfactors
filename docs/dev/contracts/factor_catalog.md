@@ -4,7 +4,7 @@ Canonical reference for all asset-level factors ($X_{i,t}$) and macro/regime con
 
 ---
 
-## 1. Asset-Level Factors ($X_{i,t}$) — 18 OHLCV & Cross-Asset Signals
+## 1. Asset-Level Factors ($X_{i,t}$) — 21 OHLCV & Cross-Asset Signals
 
 ### 1.1 Momentum & Trend (`src/poc/factors/technical.py`)
 

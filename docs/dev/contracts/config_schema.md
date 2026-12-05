@@ -26,17 +26,18 @@ Reference mapping for all YAML files in `configs/`. Code must consume these keys
 
 ## 2. `configs/factors.yaml`
 
+Full mathematical definitions and quant citations live in [factor_catalog.md](factor_catalog.md).
+
 | Key Path | Type / Default | Consumed By | Notes |
 |---|---|---|---|
-| `asset_factors.momentum_12_1` | `lookback_days: 252, skip_days: 21` | `factors/technical.py` | 12-1 month momentum |
-| `asset_factors.momentum_3m` | `lookback_days: 63` | `factors/technical.py` | 3-month momentum |
-| `asset_factors.realized_vol_21` | `window_days: 21, annualization: 252` | `factors/technical.py` | Annualized realized vol |
-| `asset_factors.reversal_5` | `lookback_days: 5` | `factors/technical.py` | Short-term reversal |
-| `asset_factors.amihud_21` | `window_days: 21` | `factors/liquidity.py` | Amihud illiquidity |
-| `asset_factors.turnover_21` | `window_days: 21` | `factors/liquidity.py` | Volume/turnover proxy |
-| `context_factors.*` | `realized_vol_regime`, `yield_curve_slope`, `liquidity_stress` | `factors/context.py` | Strictly causal $[t-W, t]$ |
-| `normalization.method` | `cross_sectional_zscore` | `factors/` | Per-timestamp $t$ only |
-| `normalization.clip_sigma` | `float` (`3.0`) | `factors/` | Symmetric winsorization |
+| `asset_factors.*` (Momentum/Trend) | `momentum_12_1`, `momentum_3m`, `momentum_1m`, `reversal_5`, `dist_high_252`, `ma_ratio_21` | `factors/technical.py`, `factors/registry.py` | Causal trend & reversal |
+| `asset_factors.*` (Candlestick) | `intraday_ret`, `klen`, `close_pos` | `factors/technical.py`, `factors/registry.py` | Qlib Alpha158 / WQ 101 |
+| `asset_factors.*` (Volatility/Tail) | `realized_vol_21`, `garman_klass_vol_21`, `downside_vol_21`, `skew_21`, `max_drawdown_63` | `factors/technical.py`, `factors/volatility.py` | Range vol & tail risk |
+| `asset_factors.*` (Liquidity) | `amihud_21`, `turnover_21`, `pv_corr_21`, `volume_vol_21` | `factors/liquidity.py`, `factors/registry.py` | Illiquidity & volume-price |
+| `asset_factors.*` (Cross-Asset) | `beta_spy_63`, `idio_vol_63`, `corr_tlt_63` | `factors/cross_asset.py`, `factors/registry.py` | Market beta, idio vol, bond corr |
+| `context_factors.*` | `realized_vol_regime`, `yield_curve_slope`, `liquidity_stress`, `cross_sectional_dispersion`, `equity_bond_corr` | `factors/context.py`, `factors/registry.py` | Strictly causal $[t-W, t]$ |
+| `normalization.method` | `cross_sectional_zscore` | `factors/normalizer.py` | Per-timestamp $t$ only |
+| `normalization.clip_sigma` | `float` (`3.0`) | `factors/normalizer.py` | Symmetric winsorization |
 
 ---
 

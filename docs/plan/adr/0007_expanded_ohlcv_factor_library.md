@@ -11,7 +11,7 @@ At the same time, the PoC universe (`configs/dataset.yaml`) consists of **9 liqu
 
 ## Decision
 
-1. **Expand to 18 causal OHLCV & Cross-Asset factors + 5 causal context variables** documented in [factor_catalog.md](../../dev/contracts/factor_catalog.md):
+1. **Expand to 21 causal OHLCV & Cross-Asset factors + 5 causal context variables** documented in [factor_catalog.md](../../dev/contracts/factor_catalog.md):
    - `poc/factors/technical.py`: add `momentum_1m`, `dist_high_252`, `ma_ratio_21`, `intraday_ret`, `klen`, `close_pos`.
    - `poc/factors/volatility.py`: add `garman_klass_vol_21`, `downside_vol_21`, `skew_21`, `max_drawdown_63`.
    - `poc/factors/liquidity.py`: add `pv_corr_21`, `volume_vol_21`.
@@ -25,5 +25,5 @@ At the same time, the PoC universe (`configs/dataset.yaml`) consists of **9 liqu
 ## Consequences
 
 - **Positive:** Richer factor interaction space for DCN-v2 without introducing non-causal data or unaligned fundamental lags; seamless compatibility with existing saved model bundles.
-- **Negative / Risk:** With $N = 9$ ETFs and $K = 18$ factors, cross-sectional dimensionality increases. Cross-sectional z-score normalization, L2 regularization, and correlation/ablation checks in M4.4 must verify whether expanded factors improve net-of-cost OOS Rank IC over the 6-factor baseline.
+- **Negative / Risk:** With $N = 9$ ETFs and $K = 21$ factors, cross-sectional dimensionality increases. Cross-sectional z-score normalization, L2 regularization, and correlation/ablation checks in M4.4 must verify whether expanded factors improve net-of-cost OOS Rank IC over the 6-factor baseline.
 - **Enforcement:** Every new factor must pass backward-looking perturbation tests in `tests/unit/factors/` proving zero look-ahead leakage.
