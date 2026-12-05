@@ -5,7 +5,7 @@ import pytest
 REQUIRED_KEYS = {
     "dataset.yaml": {"universe", "labels", "splits", "paths"},
     "factors.yaml": {"asset_factors", "context_factors", "normalization"},
-    "model.yaml": {"model", "loss", "training"},
+    "model.yaml": {"model", "loss", "training", "alpha"},
     "backtest.yaml": {"rebalance", "costs", "optimizer", "metrics"},
     "tracking.yaml": {"tracking", "viz"},
 }
@@ -39,3 +39,12 @@ def test_tracking_config_defaults(load_config):
     assert cfg["tracking"]["tracking_uri"]
     assert cfg["tracking"]["experiment_name"]
     assert cfg["viz"]["dpi"] > 0
+
+
+def test_alpha_signal_and_confidence_defaults(load_config):
+    alpha = load_config("model.yaml")["alpha"]
+    signals = alpha["signals"]
+    assert 0.0 < signals["top_quantile"] < 0.5
+    assert 0.0 < signals["bottom_quantile"] < 0.5
+    assert 0.0 <= signals["min_confidence"] <= 1.0
+    assert alpha["confidence"]["method"]
