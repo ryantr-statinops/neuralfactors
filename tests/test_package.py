@@ -5,7 +5,18 @@ from importlib.metadata import version
 
 import neuralfactor
 
-SUBMODULES = ["data", "factors", "models", "engine", "backtest"]
+SUBMODULES = [
+    "core",
+    "alpha",
+    "data",
+    "data.adapters",
+    "factors",
+    "models",
+    "engine",
+    "backtest",
+    "tracking",
+    "viz",
+]
 
 
 def test_version_matches_installed_metadata():
