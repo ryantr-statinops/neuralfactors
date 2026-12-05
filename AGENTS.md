@@ -3,7 +3,7 @@
 ## Project Overview
 NeuralFactor is a PyTorch research engine for exploring **non-linear financial factor interactions** and building **regime-conditional alpha models**. Instead of assuming linear/additive relationships like Fama-French, the project learns the function $\hat{r}_{i,t+1} = f_\theta(X_{i,t}, Z_t)$, where $X$ is an asset-level factor vector and $Z$ is the point-in-time macro/regime context. The scope covers four modules: interaction discovery (DCN), context modulation (FiLM), cross-sectional ranking (IC/rank losses), and a friction-aware portfolio engine.
 
-> Current status: **PoC & Application Implemented (Synthetic-Verified); Empirical M4.4 Real-Data Gate Open**. Both Layer 1 (`src/poc/`) and Layer 2 (`src/application/`) are implemented and verified on synthetic data (`pytest`). Real-market ablation and net-of-cost Go/No-Go validation remain open in [docs/plan/milestones/m4.md](docs/plan/milestones/m4.md).
+> Current status: **PoC & Application Implemented (Synthetic-Verified); Empirical M4.4 Real-Data Gate Open**. Both Layer 1 (`src/poc/`) and Layer 2 (`src/application/`) are implemented and verified on synthetic data (`pytest`). Real-market ablation and net-of-cost Go/No-Go validation remain open in [docs/plan/milestones/m4_portfolio_and_ablation.md](docs/plan/milestones/m4_portfolio_and_ablation.md).
 
 ## Tech Stack & Environment
 - **Language & Runtime:** Python `>=3.10` (declared in `pyproject.toml`)

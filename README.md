@@ -65,7 +65,7 @@ The framework models the non-linear interaction surface conditional on point-in-
 
 ## Project Status & Setup
 
-The codebase implements both **Layer 1 (`src/poc/`)** — Research & PoC Core (`data`, `factors`, `models`, `evaluation`, `backtest`, `artifacts`, `viz`, `tracking`) — and **Layer 2 (`src/application/`)** — Serving Layer (`sdk`, `cli`, `api`), verified on synthetic data. Empirical real-market ablation and net-of-cost Go/No-Go validation remain open in [M4](docs/plan/milestones/m4.md).
+The codebase implements both **Layer 1 (`src/poc/`)** — Research & PoC Core (`data`, `factors`, `models`, `evaluation`, `backtest`, `artifacts`, `viz`, `tracking`) — and **Layer 2 (`src/application/`)** — Serving Layer (`sdk`, `cli`, `api`), verified on synthetic data. Empirical real-market ablation and net-of-cost Go/No-Go validation remain open in [M4](docs/plan/milestones/m4_portfolio_and_ablation.md).
 
 ### Fast Setup with `uv` (Recommended)
 
