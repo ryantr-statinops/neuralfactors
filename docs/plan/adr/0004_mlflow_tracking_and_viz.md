@@ -11,7 +11,7 @@ NeuralFactor runs multi-fold purged walk-forward ablations (`A0`–`A4` across t
 
 1. **Optional `tracking` extra:** Add `mlflow>=2.16.0` under `[project.optional-dependencies].tracking` in `pyproject.toml` rather than core `dependencies`. Core training/backtest modules must function without MLflow installed via a `NullLogger` fallback when `tracking.enabled: false` or when `mlflow` is absent.
 2. **Local SQLite + artifact store:** Default to local tracking (`sqlite:///experiments/mlflow.db` and `experiments/mlartifacts`) under the gitignored `experiments/` directory—no external cloud tracking server required.
-3. **Pure `matplotlib` visualization layer:** Implement stage-level plotting in `src/neuralfactor/viz/` using `matplotlib` (already in the `dev` extra), returning `matplotlib.figure.Figure` objects that can be unit-tested independently and logged to MLflow via `mlflow.log_figure`.
+3. **Pure `matplotlib` visualization layer:** Implement stage-level plotting in `src/poc/viz/` using `matplotlib` (already in the `dev` extra), returning `matplotlib.figure.Figure` objects that can be unit-tested independently and logged to MLflow via `mlflow.log_figure`.
 
 ## Consequences
 

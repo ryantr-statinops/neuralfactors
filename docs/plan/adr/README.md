@@ -9,6 +9,7 @@ Lightweight log of key architectural and methodological decisions in NeuralFacto
 | [0003](0003_no_unrequested_deps.md) | Dependency Governance & Minimal Runtime Footprint | `Accepted` |
 | [0004](0004_mlflow_tracking_and_viz.md) | Optional MLflow Experiment Tracking & Matplotlib Visualization | `Accepted` |
 | [0005](0005_alpha_engine_and_serving.md) | Reusable AlphaEngine SDK & Optional API Serving Boundary | `Accepted` |
+| [0006](0006_confidence_calibration_seam.md) | Confidence Calibration Ownership (`poc.artifacts` vs `application.sdk`) | `Accepted` |
 
 ---
 
