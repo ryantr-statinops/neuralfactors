@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY pyproject.toml uv.lock ./
 
 # Install project dependencies into system environment using uv
-RUN uv pip install --system --no-cache -e ".[dev]"
+RUN uv pip install --system --no-cache -e ".[dev,api]"
 
 # Copy source repository
 COPY . .
