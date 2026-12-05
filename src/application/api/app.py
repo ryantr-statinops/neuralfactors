@@ -7,8 +7,8 @@ from pathlib import Path
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 
-from neuralfactor.api.schemas import AlphaPredictionItem, PredictRequest, PredictResponse
-from neuralfactor.core.engine import AlphaEngine
+from application.api.schemas import AlphaPredictionItem, PredictRequest, PredictResponse
+from application.sdk.engine import AlphaEngine
 
 
 def create_app(engine: AlphaEngine) -> FastAPI:
