@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from neuralfactor.data.splitter import PurgedGroupTimeSeriesSplit
-from neuralfactor.engine.evaluator import run_walk_forward_ablation
+from poc.data.splitter import PurgedGroupTimeSeriesSplit
+from poc.evaluation.evaluator import run_walk_forward_ablation
 
 
 @pytest.mark.quick

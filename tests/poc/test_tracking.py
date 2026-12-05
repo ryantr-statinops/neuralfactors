@@ -2,7 +2,7 @@
 
 import pytest
 
-from neuralfactor.tracking.mlflow_logger import NullLogger, create_logger
+from poc.tracking.mlflow_logger import NullLogger, create_logger
 
 
 @pytest.mark.quick

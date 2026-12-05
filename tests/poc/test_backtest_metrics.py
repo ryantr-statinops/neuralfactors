@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from neuralfactor.backtest.metrics import evaluate_backtest
+from poc.backtest.metrics import evaluate_backtest
 
 
 @pytest.mark.quick

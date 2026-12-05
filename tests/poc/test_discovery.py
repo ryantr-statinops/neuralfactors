@@ -4,11 +4,11 @@ import numpy as np
 import pytest
 import torch
 
-from neuralfactor.engine.discovery import (
+from poc.evaluation.discovery import (
     compute_interaction_matrix,
     interaction_matrix_to_dataframe,
 )
-from neuralfactor.models.net import NeuralFactorNet
+from poc.models.net import NeuralFactorNet
 
 
 @pytest.mark.quick
