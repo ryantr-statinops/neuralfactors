@@ -12,7 +12,7 @@ import yaml
 from application.cli.main import _prepare_features_from_market
 from poc.data.splitter import PurgedGroupTimeSeriesSplit
 from poc.evaluation.evaluator import run_walk_forward_ablation
-from poc.tracking.mlflow_logger import create_experiment_logger
+from poc.tracking.mlflow_logger import create_logger
 
 
 def _load_yaml(path: str | Path) -> dict[str, Any]:
@@ -58,7 +58,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     epochs = int(args.epochs or mod_cfg.get("training", {}).get("epochs", 100))
     seed = int(mod_cfg.get("training", {}).get("seed", 42))
 
-    exp_logger = create_experiment_logger(tr_cfg)
+    exp_logger = create_logger(tr_cfg)
     with exp_logger.start_run(run_name="m4_real_market_ablation"):
         summary = run_walk_forward_ablation(
             factor_panel=factor_panel,
