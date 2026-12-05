@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from poc.data.loader import compute_forward_returns, load_market_panel
+from poc.data.loader import compute_forward_returns, load_market_panel, load_yield_spread
 
 
 def _sample_flat_market_df() -> pd.DataFrame:
@@ -59,3 +59,21 @@ def test_compute_forward_returns_log_and_na_tail():
     spy_labels = labels.xs("SPY", level="ticker")
     assert np.isclose(spy_labels.iloc[0], np.log(1.01**2))
     assert spy_labels.iloc[-2:].isna().all()
+
+
+@pytest.mark.quick
+def test_load_yield_spread_csv_and_parquet(tmp_path):
+    csv_path = tmp_path / "T10Y2Y.csv"
+    csv_path.write_text(
+        "observation_date,T10Y2Y\n2024-01-03,0.25\n2024-01-01,.\n2024-01-02,-0.15\n",
+        encoding="utf-8",
+    )
+    spread = load_yield_spread(csv_path)
+    assert spread.name == "yield_spread"
+    assert list(spread.index) == [pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-03")]
+    assert np.allclose(spread.to_numpy(), [-0.15, 0.25])
+
+    pq_path = tmp_path / "yield_spread.parquet"
+    spread.reset_index().to_parquet(pq_path, index=False)
+    loaded_pq = load_yield_spread(pq_path)
+    pd.testing.assert_series_equal(spread, loaded_pq)
