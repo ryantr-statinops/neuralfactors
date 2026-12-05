@@ -5,8 +5,21 @@ A PyTorch framework exploring non-linear financial factor interactions and regim
 | Documentation Branch | Index | Focus |
 |---|---|---|
 | **Specifications (`spec/`)** | [spec/README.md](spec/README.md) | Mathematical formulations, module I/O, and validation rules |
-| **Developer Guide (`dev/`)** | [dev/README.md](dev/README.md) | Package DAG, data/tensor/config contracts, setup & leakage runbooks |
+| **Developer Guide (`dev/`)** | [dev/README.md](dev/README.md) | Two-layer DAG, data/tensor/config contracts, setup & leakage runbooks |
 | **Execution Plan (`plan/`)** | [plan/README.md](plan/README.md) | 6-week roadmap, milestone Go/No-Go gates, ADRs, and experiment logs |
+
+---
+
+## Two-Layer Codebase Architecture
+
+NeuralFactor separates **research validation** from **downstream serving**:
+
+| Layer | Package | Responsibility | Boundary Rule |
+|---|---|---|---|
+| **Layer 1: Research & PoC Core** | [`src/poc/`](../src/poc/README.md) | Data ingestion, causal factors, PyTorch models, walk-forward ablations, net-of-cost backtesting, artifact serialization, tracking, and diagnostic plots | Must **never** import `application` |
+| **Layer 2: Application** | [`src/application/`](../src/application/README.md) | Reusable inference SDK (`AlphaEngine`), unified CLI (`neuralfactor`), and optional FastAPI serving (`POST /v1/alpha/predict`) | Depends strictly on `poc` |
+
+See [module_dependency_graph.md](dev/architecture/module_dependency_graph.md) and [tests/README.md](../tests/README.md) for the enforced import DAG and 5-tier verification suite.
 
 ---
 
