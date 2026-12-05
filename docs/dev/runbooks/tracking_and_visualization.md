@@ -1,6 +1,6 @@
 # MLflow Tracking & Visualization Runbook
 
-Guide for running local experiment tracking (`configs/tracking.yaml`), launching the MLflow UI, and working with stage-level diagnostic plots (`src/neuralfactor/viz/`).
+Guide for running local experiment tracking (`configs/tracking.yaml`), launching the MLflow UI, and working with stage-level diagnostic plots (`src/poc/viz/`).
 
 ---
 
@@ -42,7 +42,7 @@ Guide for running local experiment tracking (`configs/tracking.yaml`), launching
 
 ---
 
-## 4. Stage Visualization Modules (`src/neuralfactor/viz/`)
+## 4. Stage Visualization Modules (`src/poc/viz/`)
 
 1. **`viz/data.py` (M1):** Purged walk-forward split timeline, factor missingness/z-score distributions, correlation heatmap.
 2. **`viz/training.py` (M2):** Learning curves, macro context $Z_t$ series, FiLM $\gamma(Z_t)$ and $\beta(Z_t)$ regime boxplots.
