@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from neuralfactor.api.schemas import AlphaPredictionItem, PredictRequest, PredictResponse
+from application.api.schemas import AlphaPredictionItem, PredictRequest, PredictResponse
 
 
 @pytest.mark.quick

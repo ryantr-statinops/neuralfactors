@@ -3,10 +3,10 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from neuralfactor.alpha.confidence import ConfidenceEstimator
-from neuralfactor.api.app import create_app_from_artifact
-from neuralfactor.core.serialization import save_artifact_bundle
-from neuralfactor.models.net import NeuralFactorNet
+from application.api.app import create_app_from_artifact
+from application.sdk.confidence import ConfidenceEstimator
+from poc.artifacts.serialization import save_artifact_bundle
+from poc.models.net import NeuralFactorNet
 
 
 @pytest.mark.quick
