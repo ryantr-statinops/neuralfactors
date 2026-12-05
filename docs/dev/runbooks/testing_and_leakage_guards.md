@@ -4,7 +4,21 @@ Automated verification standards for NeuralFactor (`tests/`).
 
 ---
 
-## 1. Test Markers & Execution
+## 1. Five-Tier Test Architecture (`tests/`)
+
+| Tier | Directory | Scope |
+|---|---|---|
+| **Unit** | `tests/unit/{data,factors,models}/` | Schema, adapters, causal factors, DCN/FiLM/losses/baselines |
+| **Invariants** | `tests/invariants/` | Purged + embargoed CV splits (`purge_days >= horizon_days`), QP feasibility |
+| **PoC Research** | `tests/poc/` | Walk-forward A0–A4 ablations, 2nd-order discovery, net-of-cost backtest, tracking, viz |
+| **Integration** | `tests/integration/` | YAML config validation, `ArtifactBundle` round-trip, AST layer & DAG boundary checks |
+| **Application** | `tests/application/{sdk,cli,api}/` | `AlphaEngine` SDK, `neuralfactor` CLI, FastAPI `/v1/alpha/predict` |
+
+See [tests/README.md](../../../tests/README.md) for the test suite index.
+
+---
+
+## 2. Test Markers & Execution
 
 Markers registered in `pyproject.toml`:
 - `@pytest.mark.quick`: Fast unit tests (config validation, tensor shapes, synthetic leakage checks). Must finish in seconds.
@@ -20,9 +34,17 @@ uv run pytest -m quick
 
 ---
 
-## 2. Mandatory Leakage & Causality Tests
+## 3. Architectural Boundary Guard (`test_architecture_boundaries.py`)
 
-Every module in `data/` and `factors/` must include explicit anti-leakage tests:
+`tests/integration/test_architecture_boundaries.py` parses every Python file under `src/poc/` with `ast` to enforce:
+1. **Strict Layer Boundary:** No module in `src/poc/` imports `application` (or legacy `neuralfactor`).
+2. **Acyclic Internal PoC DAG:** `models/`, `data/`, and `factors/` never import upstream `evaluation/`, `backtest/`, `artifacts/`, `tracking/`, or `viz/`.
+
+---
+
+## 4. Mandatory Leakage & Causality Tests
+
+Every module in `poc/data/` and `poc/factors/` must include explicit anti-leakage tests:
 
 1. **Future Perturbation Test (Causal Invariance):**
    - Given input series $P_{1:T}$, compute features $F(P_{1:T})$.
@@ -38,7 +60,7 @@ Every module in `data/` and `factors/` must include explicit anti-leakage tests:
 
 ---
 
-## 3. Model & Optimizer Sanity Tests
+## 5. Model & Optimizer Sanity Tests
 
 - **Shape & Masking:** Verify `NeuralFactorNet` accepts variable valid asset masks `[B, N]` without leaking masked (`False`) entries into cross-sectional mean/std calculations.
 - **Gradient Flow:** Verify non-zero gradients on `dcn`, `film`, and `head` parameters under both `pearson_ic` and `soft_rank_spearman`.
