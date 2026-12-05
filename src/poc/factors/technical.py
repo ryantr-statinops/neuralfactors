@@ -89,3 +89,25 @@ def compute_extended_momentum_factors(
         },
         index=panel.index,
     )
+
+
+def compute_candlestick_factors(panel: pd.DataFrame) -> pd.DataFrame:
+    """Compute same-day OHLC candlestick microstructure descriptors (strictly causal at t).
+
+    Returns columns `["intraday_ret", "klen", "close_pos"]`:
+    - `intraday_ret`: (close - open) / open (Qlib Alpha158 KMID).
+    - `klen`: (high - low) / open (Qlib Alpha158 KLEN).
+    - `close_pos`: (close - low) / (high - low) (Kakushadze 2016 Alpha #101 family).
+    """
+    validate_market_panel(panel, required_columns=("open", "high", "low", "close"))
+    safe_open = panel["open"].replace(0.0, np.nan)
+    hl_range = (panel["high"] - panel["low"]).replace(0.0, np.nan)
+
+    return pd.DataFrame(
+        {
+            "intraday_ret": (panel["close"] - panel["open"]) / safe_open,
+            "klen": (panel["high"] - panel["low"]) / safe_open,
+            "close_pos": (panel["close"] - panel["low"]) / hl_range,
+        },
+        index=panel.index,
+    )
