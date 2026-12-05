@@ -15,7 +15,7 @@ from application.sdk.confidence import ConfidenceEstimator
 from application.sdk.engine import AlphaEngine
 from poc.artifacts.serialization import save_artifact_bundle
 from poc.data.dataset import CrossSectionalDataset
-from poc.data.loader import compute_forward_returns, load_market_panel
+from poc.data.loader import compute_forward_returns, load_market_panel, load_yield_spread
 from poc.data.splitter import PurgedGroupTimeSeriesSplit
 from poc.evaluation.evaluator import predict_dataset, run_walk_forward_ablation
 from poc.evaluation.trainer import build_variant_model, train_model
@@ -32,6 +32,7 @@ def _prepare_features_from_market(
     market_path: str | Path,
     dataset_cfg: dict[str, Any],
     factors_cfg: dict[str, Any],
+    context_path: str | Path | None = None,
 ) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame]:
     uni = dataset_cfg.get("universe", {})
     lbl = dataset_cfg.get("labels", {})
@@ -55,7 +56,22 @@ def _prepare_features_from_market(
         price_field=price_field,
         return_type=str(lbl.get("return_type", "log")),
     )
-    context = compute_context_panel(panel, context_columns=context_cols, price_field=price_field)
+    yield_spread = None
+    if context_path is not None:
+        yield_spread = load_yield_spread(context_path)
+    else:
+        default_ctx = Path(dataset_cfg.get("paths", {}).get("context", "data/context")) / (
+            "yield_spread.parquet"
+        )
+        if default_ctx.exists():
+            yield_spread = load_yield_spread(default_ctx)
+
+    context = compute_context_panel(
+        panel,
+        context_columns=context_cols,
+        price_field=price_field,
+        yield_spread=yield_spread,
+    )
     return factor_panel, labels, context
 
 
@@ -70,6 +86,7 @@ def build_parser() -> argparse.ArgumentParser:
     # train
     p_train = sub.add_parser("train", help="Train a model and save an AlphaEngine bundle.")
     p_train.add_argument("--market-data", required=True, help="Path to OHLCV parquet/csv or dir.")
+    p_train.add_argument("--context-data", default=None, help="Optional yield spread parquet/csv.")
     p_train.add_argument("--output-dir", required=True, help="Directory for saved artifact bundle.")
     p_train.add_argument("--variant", default="dcn_film", help="Model variant (A0-A4).")
     p_train.add_argument("--model-version", default="v1.0.0", help="Artifact version tag.")
@@ -88,6 +105,7 @@ def build_parser() -> argparse.ArgumentParser:
     # evaluate
     p_eval = sub.add_parser("evaluate", help="Run purged walk-forward ablation across A0-A4.")
     p_eval.add_argument("--market-data", required=True, help="Path to OHLCV parquet/csv or dir.")
+    p_eval.add_argument("--context-data", default=None, help="Optional yield spread parquet/csv.")
     p_eval.add_argument("--dataset-config", default="configs/dataset.yaml")
     p_eval.add_argument("--factors-config", default="configs/factors.yaml")
     p_eval.add_argument("--model-config", default="configs/model.yaml")
@@ -117,7 +135,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         alpha_cfg = mod_cfg.get("alpha", {})
 
         factor_panel, labels, context = _prepare_features_from_market(
-            args.market_data, ds_cfg, fac_cfg
+            args.market_data, ds_cfg, fac_cfg, context_path=args.context_data
         )
         dataset = CrossSectionalDataset(
             factor_panel=factor_panel,
@@ -138,8 +156,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             loss_name=str(loss_cfg.get("name", "soft_rank_spearman")),
             temperature=float(loss_cfg.get("temperature", 0.1)),
             epochs=int(args.epochs or tr_cfg.get("epochs", 50)),
+            batch_size=int(tr_cfg.get("batch_size", 8)),
             lr=float(tr_cfg.get("learning_rate", 1e-3)),
-            weight_decay=float(tr_cfg.get("weight_decay", 1e-4)),
+            weight_decay=float(tr_cfg.get("weight_decay", 5e-4)),
             seed=int(tr_cfg.get("seed", 42)),
             device=str(tr_cfg.get("device", "auto")),
         )
@@ -181,7 +200,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         bt_cfg = _load_yaml(args.backtest_config)
 
         factor_panel, labels, context = _prepare_features_from_market(
-            args.market_data, ds_cfg, fac_cfg
+            args.market_data, ds_cfg, fac_cfg, context_path=args.context_data
         )
         sp_cfg = ds_cfg.get("splits", {})
         splitter = PurgedGroupTimeSeriesSplit(
