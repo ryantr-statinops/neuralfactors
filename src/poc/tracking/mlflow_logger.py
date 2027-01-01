@@ -18,7 +18,7 @@ class BaseExperimentLogger(ABC):
         self.end_run()
 
     @abstractmethod
-    def start_run(self, run_name: str | None = None, nested: bool = False) -> None:
+    def start_run(self, run_name: str | None = None, nested: bool = False) -> BaseExperimentLogger:
         """Start an experiment run."""
 
     @abstractmethod
@@ -45,8 +45,8 @@ class BaseExperimentLogger(ABC):
 class NullLogger(BaseExperimentLogger):
     """No-op logger used when tracking is disabled or MLflow is not installed."""
 
-    def start_run(self, run_name: str | None = None, nested: bool = False) -> None:
-        return None
+    def start_run(self, run_name: str | None = None, nested: bool = False) -> NullLogger:
+        return self
 
     def end_run(self) -> None:
         return None
@@ -72,6 +72,7 @@ class MLflowLogger(BaseExperimentLogger):
         tracking_uri: str = "sqlite:///experiments/mlflow.db",
         experiment_name: str = "neuralfactor-mvp",
         artifact_location: str | None = None,
+        log_system_metrics: bool = False,
     ) -> None:
         try:
             import mlflow
@@ -85,16 +86,22 @@ class MLflowLogger(BaseExperimentLogger):
         if self._mlflow.get_experiment_by_name(experiment_name) is None:
             self._mlflow.create_experiment(experiment_name, artifact_location=artifact_location)
         self._mlflow.set_experiment(experiment_name)
-        self._active = False
+        self._log_system_metrics = bool(log_system_metrics)
+        self._run_depth = 0
 
-    def start_run(self, run_name: str | None = None, nested: bool = False) -> None:
-        self._mlflow.start_run(run_name=run_name, nested=nested)
-        self._active = True
+    def start_run(self, run_name: str | None = None, nested: bool = False) -> MLflowLogger:
+        self._mlflow.start_run(
+            run_name=run_name,
+            nested=nested,
+            log_system_metrics=self._log_system_metrics,
+        )
+        self._run_depth += 1
+        return self
 
     def end_run(self) -> None:
-        if self._active:
+        if self._run_depth > 0:
             self._mlflow.end_run()
-            self._active = False
+            self._run_depth -= 1
 
     def log_params(self, params: Mapping[str, Any]) -> None:
         self._mlflow.log_params(dict(params))
@@ -120,6 +127,35 @@ def create_logger(tracking_cfg: Mapping[str, Any] | None = None) -> BaseExperime
             tracking_uri=str(cfg.get("tracking_uri", "sqlite:///experiments/mlflow.db")),
             experiment_name=str(cfg.get("experiment_name", "neuralfactor-mvp")),
             artifact_location=cfg.get("artifact_location"),
+            log_system_metrics=bool(cfg.get("log_system_metrics", False)),
         )
     except ImportError:
         return NullLogger()
+
+
+_ABLATION_METRIC_COLS = (
+    "sharpe",
+    "rank_ic",
+    "turnover",
+    "max_drawdown",
+    "breakeven_cost_bps",
+    "total_net_return",
+)
+
+
+def log_ablation_metrics(exp_logger: BaseExperimentLogger, results_table: Any) -> None:
+    """Log per-variant nested runs with step=cost_bps for multi-point MLflow charts."""
+    if not {"variant", "cost_bps"} <= set(results_table.columns):
+        return
+    for variant, group in results_table.groupby("variant", sort=False):
+        with exp_logger.start_run(run_name=str(variant), nested=True):
+            exp_logger.log_params({"variant": str(variant)})
+            for _, row in group.sort_values("cost_bps").iterrows():
+                step = int(round(float(row["cost_bps"])))
+                metrics = {
+                    col: float(row[col])
+                    for col in _ABLATION_METRIC_COLS
+                    if col in group.columns and row[col] == row[col]
+                }
+                if metrics:
+                    exp_logger.log_metrics(metrics, step=step)
