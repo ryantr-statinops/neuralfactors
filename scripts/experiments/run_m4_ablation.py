@@ -7,12 +7,14 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import matplotlib.pyplot as plt
 import yaml
 
 from application.cli.main import _prepare_features_from_market
 from poc.data.splitter import PurgedGroupTimeSeriesSplit
 from poc.evaluation.evaluator import run_walk_forward_ablation
 from poc.tracking.mlflow_logger import create_logger
+from poc.viz.backtest import plot_cost_sensitivity, plot_pareto_scatter
 
 
 def _load_yaml(path: str | Path) -> dict[str, Any]:
@@ -58,8 +60,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     epochs = int(args.epochs or mod_cfg.get("training", {}).get("epochs", 100))
     seed = int(mod_cfg.get("training", {}).get("seed", 42))
 
-    exp_logger = create_logger(tr_cfg)
+    exp_logger = create_logger(tr_cfg.get("tracking", tr_cfg))
     with exp_logger.start_run(run_name="m4_real_market_ablation"):
+        exp_logger.log_params({"epochs": epochs, "seed": seed})
         summary = run_walk_forward_ablation(
             factor_panel=factor_panel,
             labels=labels,
@@ -70,6 +73,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             cost_tiers_bps=(0.0, 10.0, 22.0),
             epochs=epochs,
             seed=seed,
+            exp_logger=exp_logger,
         )
 
         out_dir = Path(args.output_dir)
@@ -86,6 +90,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         verdict_path.write_text(verdict_text, encoding="utf-8")
         exp_logger.log_artifact(csv_path)
         exp_logger.log_artifact(verdict_path)
+
+        fig_dir = out_dir / "figures"
+        fig_dir.mkdir(parents=True, exist_ok=True)
+        df = summary.results_table
+        if {"variant", "cost_bps", "sharpe"} <= set(df.columns) and not df.empty:
+            pivoted = df.pivot(index="cost_bps", columns="variant", values="sharpe").sort_index()
+            fig_cost = plot_cost_sensitivity(
+                [float(c) for c in pivoted.index],
+                {str(col): pivoted[col].tolist() for col in pivoted.columns},
+            )
+            cost_path = fig_dir / "cost_sensitivity.png"
+            fig_cost.savefig(cost_path, dpi=150)
+            plt.close(fig_cost)
+            exp_logger.log_artifact(cost_path)
+
+            fig_pareto = plot_pareto_scatter(df)
+            pareto_path = fig_dir / "pareto_scatter.png"
+            fig_pareto.savefig(pareto_path, dpi=150)
+            plt.close(fig_pareto)
+            exp_logger.log_artifact(pareto_path)
 
     print(summary.results_table.to_string(index=False))
     print(f"\nVerdict -> {summary.recommended_model} (prune_mlp={summary.prune_mlp})")
