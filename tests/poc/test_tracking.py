@@ -39,8 +39,21 @@ def test_log_ablation_metrics_formats_variant_and_cost(monkeypatch):
 
 
 @pytest.mark.quick
-def test_create_logger_forwards_log_system_metrics(tmp_path):
-    logger = create_logger(
+def test_create_logger_forwards_log_system_metrics(monkeypatch, tmp_path):
+    captured: dict[str, object] = {}
+
+    class _FakeMLflowLogger(NullLogger):
+        def __init__(
+            self,
+            tracking_uri: str,
+            experiment_name: str,
+            artifact_location,
+            log_system_metrics: bool,
+        ):
+            captured["log_system_metrics"] = log_system_metrics
+
+    monkeypatch.setattr("poc.tracking.mlflow_logger.MLflowLogger", _FakeMLflowLogger)
+    create_logger(
         {
             "enabled": True,
             "tracking_uri": f"sqlite:///{tmp_path / 'mlflow.db'}",
@@ -48,4 +61,4 @@ def test_create_logger_forwards_log_system_metrics(tmp_path):
             "log_system_metrics": True,
         }
     )
-    assert getattr(logger, "_log_system_metrics", False) is True
+    assert captured["log_system_metrics"] is True
