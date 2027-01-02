@@ -12,7 +12,8 @@ import yaml
 
 from application.cli.main import _prepare_features_from_market
 from poc.data.splitter import PurgedGroupTimeSeriesSplit
-from poc.viz.backtest import plot_cost_sensitivity
+from poc.tracking.mlflow_logger import create_logger, log_ablation_metrics
+from poc.viz.backtest import plot_cost_sensitivity, plot_pareto_scatter
 from poc.viz.data import plot_factor_distributions, plot_purged_splits
 
 
@@ -26,10 +27,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--factors-config", default="configs/factors.yaml")
     parser.add_argument("--output-dir", default="experiments/figures")
     parser.add_argument("--dpi", type=int, default=150)
+    parser.add_argument("--log-mlflow", action="store_true")
+    parser.add_argument("--tracking-config", default="configs/tracking.yaml")
+    parser.add_argument("--run-name", default="m4_tearsheets")
     args = parser.parse_args(argv)
 
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    saved_figures: list[Path] = []
 
     df = pd.read_csv(args.ablation_csv)
     if {"variant", "cost_bps", "sharpe"} <= set(df.columns):
@@ -37,8 +42,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         cost_grid = [float(c) for c in pivoted.index]
         sharpe_by_model = {str(col): pivoted[col].tolist() for col in pivoted.columns}
         fig = plot_cost_sensitivity(cost_grid, sharpe_by_model)
-        fig.savefig(out_dir / "cost_sensitivity.png", dpi=args.dpi)
+        cost_fig_path = out_dir / "cost_sensitivity.png"
+        fig.savefig(cost_fig_path, dpi=args.dpi)
         plt.close(fig)
+        saved_figures.append(cost_fig_path)
+
+    if {"variant", "cost_bps", "turnover", "sharpe"} <= set(df.columns) and not df.empty:
+        fig_pareto = plot_pareto_scatter(df)
+        pareto_fig_path = out_dir / "pareto_scatter.png"
+        fig_pareto.savefig(pareto_fig_path, dpi=args.dpi)
+        plt.close(fig_pareto)
+        saved_figures.append(pareto_fig_path)
 
     if args.market_data is not None:
         with open(args.dataset_config, encoding="utf-8") as fh:
@@ -53,8 +67,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             context_path=args.context_data,
         )
         fig_dist = plot_factor_distributions(factor_panel)
-        fig_dist.savefig(out_dir / "factor_distributions.png", dpi=args.dpi)
+        dist_fig_path = out_dir / "factor_distributions.png"
+        fig_dist.savefig(dist_fig_path, dpi=args.dpi)
         plt.close(fig_dist)
+        saved_figures.append(dist_fig_path)
 
         sp_cfg = ds_cfg.get("splits", {})
         splitter = PurgedGroupTimeSeriesSplit(
@@ -68,8 +84,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         folds = list(splitter.split_dates(dates))
         if folds:
             fig_splits = plot_purged_splits(folds)
-            fig_splits.savefig(out_dir / "purged_splits.png", dpi=args.dpi)
+            splits_fig_path = out_dir / "purged_splits.png"
+            fig_splits.savefig(splits_fig_path, dpi=args.dpi)
             plt.close(fig_splits)
+            saved_figures.append(splits_fig_path)
+
+    if args.log_mlflow:
+        with open(args.tracking_config, encoding="utf-8") as fh:
+            tr_cfg = yaml.safe_load(fh) or {}
+        exp_logger = create_logger(tr_cfg.get("tracking", tr_cfg))
+        with exp_logger.start_run(run_name=args.run_name):
+            log_ablation_metrics(exp_logger, df)
+            for fig_path in saved_figures:
+                exp_logger.log_artifact(fig_path)
 
     print(f"Exported figures to {out_dir}")
     return 0

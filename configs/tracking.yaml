@@ -4,7 +4,7 @@ tracking:
   tracking_uri: "sqlite:///experiments/mlflow.db"
   artifact_location: "experiments/mlartifacts"
   experiment_name: "neuralfactor-mvp"
-  log_system_metrics: false
+  log_system_metrics: true
 
 viz:
   save_figures: true

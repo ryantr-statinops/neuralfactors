@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import Any
 
@@ -10,11 +11,12 @@ import numpy as np
 import pandas as pd
 import torch
 
-from poc.backtest.metrics import evaluate_backtest
+from poc.backtest.metrics import compute_mean_rank_ic, evaluate_backtest
 from poc.backtest.portfolio import optimize_portfolio_weights
 from poc.data.dataset import CrossSectionalDataset
 from poc.data.splitter import PurgedGroupTimeSeriesSplit
 from poc.evaluation.trainer import ABLATION_VARIANTS, build_variant_model, train_model
+from poc.tracking.mlflow_logger import BaseExperimentLogger
 
 
 @dataclass(frozen=True)
@@ -106,6 +108,7 @@ def run_walk_forward_ablation(
     default_cost_bps: float = 10.0,
     epochs: int = 15,
     seed: int = 42,
+    exp_logger: BaseExperimentLogger | None = None,
 ) -> AblationSummary:
     """Run purged walk-forward ablation across `variants` and evaluate pruning gate."""
     sp = splitter or PurgedGroupTimeSeriesSplit()
@@ -125,66 +128,80 @@ def run_walk_forward_ablation(
         oos_targets_list: list[np.ndarray] = []
         oos_masks_list: list[np.ndarray] = []
 
-        for fold in folds:
-            train_mask = factor_panel.index.get_level_values("date").isin(fold.train_dates)
-            test_mask = factor_panel.index.get_level_values("date").isin(fold.test_dates)
+        run_ctx = (
+            exp_logger.start_run(run_name=variant, nested=True)
+            if exp_logger is not None
+            else nullcontext()
+        )
+        with run_ctx:
+            if exp_logger is not None:
+                exp_logger.log_params({"variant": variant, "epochs": epochs})
 
-            train_ds = CrossSectionalDataset(
-                factor_panel=factor_panel.loc[train_mask],
-                labels=labels.loc[train_mask],
-                context_frame=context_frame.loc[context_frame.index.isin(fold.train_dates)],
-                factor_columns=factor_cols,
-                context_columns=context_cols,
-            )
-            test_ds = CrossSectionalDataset(
-                factor_panel=factor_panel.loc[test_mask],
-                labels=labels.loc[test_mask],
-                context_frame=context_frame.loc[context_frame.index.isin(fold.test_dates)],
-                factor_columns=factor_cols,
-                context_columns=context_cols,
-            )
+            for fold in folds:
+                train_mask = factor_panel.index.get_level_values("date").isin(fold.train_dates)
+                test_mask = factor_panel.index.get_level_values("date").isin(fold.test_dates)
 
-            model, kwargs = build_variant_model(
-                variant=variant,
-                num_factors=len(factor_cols),
-                context_dim=len(context_cols),
-                model_cfg=model_cfg,
-            )
-            trained = train_model(
-                model=model,
-                model_type=variant,
-                model_kwargs=kwargs,
-                train_dataset=train_ds,
-                epochs=epochs,
-                seed=seed + fold.fold_id,
-                device="cpu",
-            )
-            scores, targets, mask_np = predict_dataset(
-                trained.model, test_ds, device=torch.device("cpu")
-            )
-            oos_scores_list.append(scores)
-            oos_targets_list.append(targets)
-            oos_masks_list.append(mask_np)
+                train_ds = CrossSectionalDataset(
+                    factor_panel=factor_panel.loc[train_mask],
+                    labels=labels.loc[train_mask],
+                    context_frame=context_frame.loc[context_frame.index.isin(fold.train_dates)],
+                    factor_columns=factor_cols,
+                    context_columns=context_cols,
+                )
+                test_ds = CrossSectionalDataset(
+                    factor_panel=factor_panel.loc[test_mask],
+                    labels=labels.loc[test_mask],
+                    context_frame=context_frame.loc[context_frame.index.isin(fold.test_dates)],
+                    factor_columns=factor_cols,
+                    context_columns=context_cols,
+                )
 
-        all_scores = np.vstack(oos_scores_list)
-        all_targets = np.vstack(oos_targets_list)
-        all_masks = np.vstack(oos_masks_list)
+                model, kwargs = build_variant_model(
+                    variant=variant,
+                    num_factors=len(factor_cols),
+                    context_dim=len(context_cols),
+                    model_cfg=model_cfg,
+                )
+                trained = train_model(
+                    model=model,
+                    model_type=variant,
+                    model_kwargs=kwargs,
+                    train_dataset=train_ds,
+                    epochs=epochs,
+                    seed=seed + fold.fold_id,
+                    device="cpu",
+                )
+                scores, targets, mask_np = predict_dataset(
+                    trained.model, test_ds, device=torch.device("cpu")
+                )
+                oos_scores_list.append(scores)
+                oos_targets_list.append(targets)
+                oos_masks_list.append(mask_np)
+                if exp_logger is not None:
+                    fold_ic = compute_mean_rank_ic(scores, targets, mask_np)
+                    exp_logger.log_metrics(
+                        {"oos_fold_rank_ic": fold_ic},
+                        step=fold.fold_id,
+                    )
 
-        for cost_bps in cost_tiers_bps:
-            report = simulate_qp_backtest(
-                scores=all_scores,
-                realized_returns=all_targets,
-                mask=all_masks,
-                cost_bps=float(cost_bps),
-                risk_aversion=float(opt_cfg.get("risk_aversion", 1.0)),
-                turnover_penalty=float(opt_cfg.get("turnover_penalty", 0.5)),
-                max_leverage=float(opt_cfg.get("max_leverage", 1.0)),
-                max_position=float(opt_cfg.get("max_position", 0.20)),
-                dollar_neutral=bool(opt_cfg.get("dollar_neutral", True)),
-                long_only=bool(opt_cfg.get("long_only", False)),
-            )
-            rows.append(
-                {
+            all_scores = np.vstack(oos_scores_list)
+            all_targets = np.vstack(oos_targets_list)
+            all_masks = np.vstack(oos_masks_list)
+
+            for cost_bps in cost_tiers_bps:
+                report = simulate_qp_backtest(
+                    scores=all_scores,
+                    realized_returns=all_targets,
+                    mask=all_masks,
+                    cost_bps=float(cost_bps),
+                    risk_aversion=float(opt_cfg.get("risk_aversion", 1.0)),
+                    turnover_penalty=float(opt_cfg.get("turnover_penalty", 0.5)),
+                    max_leverage=float(opt_cfg.get("max_leverage", 1.0)),
+                    max_position=float(opt_cfg.get("max_position", 0.20)),
+                    dollar_neutral=bool(opt_cfg.get("dollar_neutral", True)),
+                    long_only=bool(opt_cfg.get("long_only", False)),
+                )
+                row = {
                     "variant": variant,
                     "cost_bps": float(cost_bps),
                     "sharpe": report.sharpe,
@@ -194,7 +211,29 @@ def run_walk_forward_ablation(
                     "breakeven_cost_bps": report.breakeven_cost_bps,
                     "total_net_return": report.total_net_return,
                 }
-            )
+                rows.append(row)
+                if exp_logger is not None:
+                    exp_logger.log_metrics(
+                        {
+                            "sharpe": report.sharpe,
+                            "rank_ic": report.rank_ic,
+                            "turnover": report.turnover,
+                            "max_drawdown": report.max_drawdown,
+                            "breakeven_cost_bps": report.breakeven_cost_bps,
+                            "total_net_return": report.total_net_return,
+                        },
+                        step=int(round(float(cost_bps))),
+                    )
+                    if float(cost_bps) == float(default_cost_bps):
+                        exp_logger.log_metrics(
+                            {
+                                "net_sharpe_default": report.sharpe,
+                                "turnover_default": report.turnover,
+                                "rank_ic_default": report.rank_ic,
+                                "max_drawdown_default": report.max_drawdown,
+                            }
+                        )
+            print(f"[ablation] finished {variant} ({len(folds)} folds)", flush=True)
 
     table = pd.DataFrame(rows)
     prune_mlp, rec, reason = _evaluate_pruning_gate(table, default_cost_bps=default_cost_bps)

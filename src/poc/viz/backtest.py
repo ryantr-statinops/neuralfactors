@@ -68,3 +68,43 @@ def plot_cost_sensitivity(
     ax.legend(frameon=False)
     fig.tight_layout()
     return fig
+
+
+def plot_pareto_scatter(ablation_df: pd.DataFrame) -> Figure:
+    """Plot Turnover vs. Net Sharpe Pareto scatter across variants and cost tiers."""
+    required = {"variant", "cost_bps", "turnover", "sharpe"}
+    if not required <= set(ablation_df.columns) or ablation_df.empty:
+        raise ValueError("ablation_df must contain non-empty variant, cost_bps, turnover, sharpe.")
+
+    markers = ("o", "s", "^", "D", "v")
+    costs = sorted(ablation_df["cost_bps"].unique())
+    variants = list(dict.fromkeys(ablation_df["variant"].tolist()))
+    cmap = plt.get_cmap("tab10")
+
+    fig, ax = plt.subplots(figsize=(8.5, 5))
+    for v_idx, variant in enumerate(variants):
+        color = cmap(v_idx % 10)
+        sub = ablation_df.loc[ablation_df["variant"] == variant]
+        for c_idx, cost in enumerate(costs):
+            pt = sub.loc[sub["cost_bps"] == cost]
+            if pt.empty:
+                continue
+            x = float(pt["turnover"].iloc[0])
+            y = float(pt["sharpe"].iloc[0])
+            label = f"{variant} ({int(round(float(cost)))} bps)"
+            ax.scatter(x, y, color=color, marker=markers[c_idx % len(markers)], s=70, label=label)
+            ax.annotate(
+                f"{variant}@{int(round(float(cost)))}",
+                (x, y),
+                textcoords="offset points",
+                xytext=(5, 4),
+                fontsize=8,
+            )
+
+    ax.axhline(0.0, color="#666666", linestyle="--", linewidth=0.8)
+    ax.set_xlabel("Mean One-Way Turnover")
+    ax.set_ylabel("Net Sharpe Ratio")
+    ax.set_title("Turnover vs. Net Sharpe Pareto Frontier (A0-A4)")
+    ax.legend(frameon=False, fontsize=8, ncol=2, loc="best")
+    fig.tight_layout()
+    return fig
